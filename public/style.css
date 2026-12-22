@@ -317,6 +317,7 @@ body:not(.landing) #github,#landingEye,footer .privacyLink{display:none}
 body:not(.handset,.landing) #title{font-size:clamp(24px,3.15vw,28px)}
 body:not(.handset,.landing) #detail{font-size:14px}
 /* Both pairing screens share the same intro, with different actions and footers. */
+.introLogo{display:contents}
 .landing,.scanHome{
   --unit:clamp(1px,min(.093vw,.149dvh),1.45px);
   --caption:#aaa;
