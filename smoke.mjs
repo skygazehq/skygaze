@@ -124,15 +124,30 @@ async function live(label) {
   console.log(label,evidence)
 }
 async function visible(p, text) { await p.getByRole('heading', {name:text,exact:true}).waitFor() }
+async function checkDesktopType() {
+  for (const [id, max] of [['title',28], ['detail',14], ['desktopSteps',14]]) {
+    const text = viewer.locator('#' + id)
+    if (await text.isVisible()) {
+      const px = await text.evaluate(el => parseFloat(getComputedStyle(el).fontSize))
+      assert(px <= max, id + ' is ' + px + 'px')
+    }
+  }
+}
 async function testDesktopHelp() {
   const help = viewer.getByRole('button', {name:'Help', exact:true})
   const dialog = viewer.getByRole('dialog', {name:'Help'})
   const tab = name => dialog.getByRole('tab', {name, selected:true})
   await help.click()
   await tab('Users').waitFor()
+  assert(await dialog.locator('#heading').isHidden())
+  const banner = dialog.locator('#helpBanner')
+  await banner.getByRole('img').waitFor()
+  const box = await banner.boundingBox()
+  assert(box.y + box.height <= (await dialog.getByRole('tablist').boundingBox()).y)
   assert(await dialog.getByRole('tabpanel', {name:'Users'}).evaluate(el => el.scrollTop === 0))
   await tab('Users').press('ArrowRight')
   await tab('Agents').waitFor()
+  assert(await banner.isVisible())
   const guide = dialog.getByRole('tabpanel', {name:'Agents'})
   assert.equal(await guide.getByRole('heading').count(), 5)
   assert.match(await guide.innerText(), /Read aloud means playback finished/)
@@ -143,6 +158,7 @@ async function testDesktopHelp() {
   await dialog.getByRole('tab', {name:'Agents'}).click()
   await viewer.keyboard.press('Escape')
   await dialog.waitFor({state:'hidden'})
+  await viewer.locator('#helpBanner[hidden]').waitFor({state:'attached'})
   assert(await help.evaluate(el => el === document.activeElement))
 }
 async function testFrames() {
@@ -536,6 +552,7 @@ async function shortcut(p) {
   }
   await p.getByRole('button', {name, exact:true}).tap()
   await visible(p,'Add to Home Screen')
+  assert(await p.locator('#helpBanner').isHidden())
   await p.locator(safari ? '#appleSteps' : '#androidSteps').waitFor()
   assert(await p.locator(safari ? '#androidSteps' : '#appleSteps').isHidden())
   if (safari) {
@@ -553,6 +570,8 @@ async function shortcut(p) {
   await p.locator('#close').tap()
   await p.locator('#help').tap()
   await p.locator('#guide').waitFor()
+  assert(await p.locator('#heading').isHidden())
+  await p.locator('#helpBanner').getByRole('img').waitFor()
   assert(await p.locator('#helpTabs').isHidden())
   assert(await p.locator('#shortcut').isHidden())
   await p.locator('#close').tap()
@@ -749,6 +768,7 @@ try {
   } else {
   assert(await viewer.locator('#addHome').isHidden())
   await viewer.screenshot({path:out+'screen.png'})
+  await checkDesktopType()
   await testDesktopHelp()
   console.log('QR decoded, Users and Agents tabs, keyboard switching and focus return verified')
   phone = await page(mobile, phoneOptions,'phone')
@@ -805,12 +825,14 @@ try {
   await viewer.locator('#freeze').click()
   await phone.locator('#stop').tap()
   await visible(viewer,'Camera stopped')
+  await checkDesktopType()
   await testDesktopHelp()
   await checkDesktopFooter(viewer, true)
   const help = viewer.locator('footer').getByRole('button', { name:'Help' })
   await help.press('Enter')
   await viewer.getByRole('button', { name:'Manage pairing' }).click()
   await viewer.getByRole('dialog', { name:'Paired devices' }).waitFor()
+  assert(await viewer.locator('#helpBanner').isHidden())
   assert(await viewer.locator('#forget').isVisible())
   await viewer.keyboard.press('Escape')
   assert(await help.evaluate(el => el === document.activeElement))
@@ -892,6 +914,7 @@ try {
   const oldScreen = await viewer.context().storageState()
   await phone.close()
   await visible(viewer,'Phone paired')
+  await checkDesktopType()
   await checkDesktopFooter(viewer, true)
   assert(await viewer.locator('#status').isHidden())
   const pairedButton = viewer.getByRole('button', {name:'Paired', exact:true})

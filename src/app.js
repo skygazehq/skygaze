@@ -5,6 +5,7 @@ import { videoLink } from './video.js'
 import { audioControls } from './audio.js'
 import { messageControls } from './messages.js'
 import { frameControls } from './frames.js'
+import { playHelpBanner } from './help-banner.js'
 import { signalHost, webOrigins } from './hosts.js'
 import { readInvitation, watchQR } from './scanner.js'
 
@@ -657,15 +658,29 @@ if (!mobile) {
     }
   }
 }
+let stopBanner
+function hideBanner() {
+  stopBanner?.()
+  stopBanner = null
+  $('helpBanner').hidden = true
+}
+$('info').addEventListener('close', () => {
+  if (!$('info').open) hideBanner()
+})
 function showInfo(section) {
+  hideBanner()
+  $('helpBanner').hidden = section !== 'guide'
   const titles = { guide: mobile ? 'How it works' : 'Help', pairing: 'Paired devices', shortcut: 'Add to Home Screen' }
   $('heading').textContent = titles[section]
+  $('heading').hidden = section === 'guide'
   for (const id of Object.keys(titles)) $(id).hidden = id !== section
   $('helpTabs').hidden = mobile || section !== 'guide'
   $('agentGuide').hidden = true
   $('forgetError').hidden = true
   $('pairedDetails').textContent = 'This browser remembers your ' + (phone() ? 'computer' : 'phone') + '. ' + openOn + ' on both devices to reconnect automatically.'
   $('info').showModal()
+  $('info').scrollTop = 0
+  if (section === 'guide') stopBanner = playHelpBanner($('helpBanner'))
   if (!$('helpTabs').hidden) {
     selectHelpTab($('usersTab'))
     $('usersTab').focus()
