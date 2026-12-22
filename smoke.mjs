@@ -61,6 +61,7 @@ async function checkPairingIntro(p, next) {
 async function scan(p) {
   await p.locator('#frame').waitFor()
   await p.locator('#desktopSteps').waitFor()
+  assert(await p.locator('#keepAwake').isHidden())
   await checkPairingIntro(p, '#frame')
   assert.deepEqual(await p.locator('#desktopSteps li').allTextContents(), [
     'Open ' + new URL(url).host + ' on your phone', 'Scan the QR code to start streaming'
@@ -73,6 +74,8 @@ async function scan(p) {
 async function live(label) {
   await viewer.locator('#label').filter({hasText:/^Live$/}).waitFor()
   await phone.locator('#label').filter({hasText:/^Live$/}).waitFor()
+  assert(await viewer.locator('#keepAwake').isHidden())
+  assert(await phone.locator('#keepAwake').isHidden())
   await checkPhoneLayout(phone, 'Live')
   await viewer.waitForFunction(() => {
     const v = document.querySelector('video')
@@ -816,10 +819,33 @@ try {
   const oldScreen = await viewer.context().storageState()
   await phone.close()
   await visible(viewer,'Phone paired')
+  // The headless Chromium shell denies screen wake locks by default.
+  const cdp = await viewer.context().newCDPSession(viewer)
+  const { targetInfo: { browserContextId } } = await cdp.send('Target.getTargetInfo')
+  const permission = { browserContextId, origin:new URL(url).origin, permission:{ name:'screen-wake-lock' } }
+  await cdp.send('Browser.setPermission', { ...permission, setting:'granted' })
+  const keepAwake = viewer.getByRole('switch', { name:'Keep awake' })
+  assert.equal(await keepAwake.getAttribute('aria-checked'), 'false')
+  await keepAwake.press('Space')
+  assert.equal(await keepAwake.getAttribute('aria-checked'), 'true')
+  await viewer.addInitScript(() => {
+    const request = navigator.wakeLock.request.bind(navigator.wakeLock)
+    navigator.wakeLock.request = async type => window.testLock = await request(type)
+  })
   assert(await draft.isVisible() && await sendButton.isDisabled())
   await draft.fill('Offline draft')
   await viewer.reload()
   await visible(viewer,'Phone paired')
+  await viewer.waitForFunction(() => window.testLock?.type === 'screen' && !window.testLock.released)
+  assert.equal(await keepAwake.getAttribute('aria-checked'), 'true')
+  await keepAwake.click()
+  await viewer.waitForFunction(() => window.testLock.released)
+  await cdp.send('Browser.setPermission', { ...permission, setting:'denied' })
+  await keepAwake.click()
+  await viewer.locator('#wakeNote').filter({hasText:'power settings'}).waitFor()
+  assert.equal(await keepAwake.getAttribute('aria-checked'), 'false')
+  await cdp.detach()
+  console.log('Keep awake default, keyboard, reload, release and denial verified')
   assert.equal(await draft.inputValue(),'Offline draft')
   assert(await sendButton.isDisabled())
   assert.equal(await viewer.locator('#detail').textContent(), 'Open the website on your phone to start streaming or connect a new phone.')
@@ -832,6 +858,7 @@ try {
   phone = await page(mobile,{...phoneOptions, storageState:oldPhone},'phone-reopened')
   await phone.goto(url)
   await visible(phone,'Computer paired')
+  assert(await phone.locator('#keepAwake').isHidden())
   if (!safari) await phone.screenshot({path:out+'phone-idle.png',scale:'css'})
   await shortcut(phone)
   console.log(safari ? 'iPhone' : 'Android', 'shortcut help while stopped and waiting')

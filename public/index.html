@@ -74,6 +74,12 @@
       <span class="homeShort">Add to Home Screen</span>
     </button>
     <button id="alternate" class="text" hidden></button>
+    <div id="wakeOption" hidden>
+      <button id="keepAwake" role="switch" aria-checked="false" aria-describedby="wakeNote">
+        Keep awake<span aria-hidden="true"></span>
+      </button>
+      <p id="wakeNote" role="status"></p>
+    </div>
   </main>
   <footer>
     <div id="status" role="status"><i></i><span id="label">Connecting</span><span id="frozenLabel">Frozen</span></div>

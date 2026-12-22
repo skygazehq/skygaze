@@ -30,6 +30,7 @@ const apple = /iPhone|iPod/i.test(navigator.userAgent)
 const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches
 const canShowShortcut = mobile && !standalone
 let device, socket, camera, wake, reconnect, renew, heartbeat, idle
+let wakePending = false
 let conflictingPair = false
 let online = false, paused = false, ended = false, attempts = 0, failures = 0, capture = 0
 let facing = 'environment', lastPing = 0
@@ -73,6 +74,10 @@ function phoneLayout() {
 
 function view(title, detail, button, callback, visual = 'camera') {
   clearTimeout(idle)
+  if (!$('wakeOption').hidden) {
+    $('wakeOption').hidden = true
+    releaseWake()
+  }
   document.body.classList.remove('live', 'idle')
   phoneLayout()
   $('title').textContent = title
@@ -99,14 +104,59 @@ function reveal() {
   }
 }
 
+function wakeWanted() {
+  return !document.hidden && (!!video.srcObject || (!$('wakeOption').hidden && device.keepAwake))
+}
+
+function releaseWake() {
+  const lock = wake
+  wake = null
+  lock?.release().catch(() => {})
+}
+
+function renderWake(note) {
+  const supported = !!navigator.wakeLock?.request
+  $('keepAwake').disabled = !supported
+  $('keepAwake').setAttribute('aria-checked', String(supported && !!device.keepAwake))
+  $('wakeNote').textContent = !supported ? 'This browser doesn’t support Keep awake.' :
+    note || 'Keeps the screen on while this tab is visible.'
+}
+
+function setWakePreference(enabled, note) {
+  device.keepAwake = enabled
+  try { save() } catch { note = 'This choice only applies until you reload.' }
+  renderWake(note)
+  if (enabled) keepAwake()
+  else releaseWake()
+}
+
+$('keepAwake').onclick = () => setWakePreference(!device.keepAwake)
+
+function wakeUnavailable() {
+  if (!$('wakeOption').hidden && device.keepAwake && !document.hidden) {
+    setWakePreference(false, 'Couldn’t keep the screen awake. Check power settings and try again.')
+  }
+}
+
 async function keepAwake() {
-  if (!navigator.wakeLock || wake || !video.srcObject || document.hidden) return
+  if (!navigator.wakeLock || wake || wakePending || !wakeWanted()) return
+  wakePending = true
   try {
     const lock = await navigator.wakeLock.request('screen')
+    // Stop, unpair, tab changes and toggle clicks can all happen during the request.
+    if (!wakeWanted()) {
+      lock.release().catch(() => {})
+      return
+    }
+    if (lock.released) return wakeUnavailable()
     wake = lock
-    lock.onrelease = () => { if (wake === lock) wake = null }
-    if (!video.srcObject) lock.release()
-  } catch { /* Wake lock is optional in mobile browsers. */ }
+    lock.onrelease = () => {
+      if (wake !== lock) return
+      wake = null
+      wakeUnavailable()
+    }
+  } catch { wakeUnavailable() }
+  finally { wakePending = false }
 }
 
 function display(stream) {
@@ -152,8 +202,8 @@ function closeFeed() {
   link.close()
   releaseCamera()
   video.srcObject = null
-  wake?.release().catch(() => {})
-  wake = null
+  $('wakeOption').hidden = true
+  releaseWake()
 }
 
 function failed() {
@@ -224,6 +274,11 @@ function waiting() {
     replace.textContent = 'connect a new phone'
     replace.onclick = () => showInfo('pairing')
     $('detail').append(replace, '.')
+    if (!mobile && device.paired) {
+      $('wakeOption').hidden = false
+      renderWake()
+      keepAwake()
+    }
   }
 }
 
@@ -388,7 +443,9 @@ function connect() {
     if (ws !== socket) return
     // Once the server claims the invite, switching back requires unpairing.
     $('alternate').hidden = true
-    ws.send(JSON.stringify({ type: 'hello', ...device }))
+    // The waiting-screen preference belongs to this browser only.
+    const { keepAwake: localPreference, ...identity } = device
+    ws.send(JSON.stringify({ type: 'hello', ...identity }))
     lastPing = Date.now()
     heartbeat = setInterval(() => {
       if (Date.now() - lastPing > 45000) connect()
@@ -635,12 +692,13 @@ window.addEventListener('pagehide', disconnect)
 window.addEventListener('pageshow', event => { if (event.persisted) location.reload() })
 window.addEventListener('online', () => { if (device && !socket) connect() })
 document.addEventListener('visibilitychange', () => {
+  if (document.hidden) releaseWake()
   if (document.hidden && scanner) return phoneHome()
   if (document.hidden || !device || ended) return
   if (socket?.readyState === WebSocket.OPEN && Date.now() - lastPing > 45000) return connect()
   if (camera?.getVideoTracks()[0]?.muted) startCamera()
-  else if (video.srcObject) {
-    video.play().catch(() => {})
+  else {
+    if (video.srcObject) video.play().catch(() => {})
     keepAwake()
   }
 })

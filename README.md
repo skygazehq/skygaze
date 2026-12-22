@@ -7,6 +7,8 @@ The shortcut [ok.new](https://ok.new/) redirects to Skygaze. Existing users need
 2. Point your phone at the computer’s code. Streaming starts automatically after pairing. Keep the phone page in the foreground. If you use the phone’s separate camera app, open the link and tap **Start camera**.
 3. Next time, open the site in the same browsers on both devices. Either can open first. Camera permission may be requested again.
 
+While the computer waits for a paired phone, turn on **Keep awake** to keep the screen on while the tab is visible. It starts off and the browser remembers your choice for this pairing. Power settings can override it.
+
 Streams start muted. Tap **Unmute** on the live phone screen to share the microphone. If prompted, click **Play sound** on the computer. **Mute** on the phone releases the mic. The computer’s speaker control changes playback on that screen only.
 
 While paired, type up to 240 characters in **Message phone**. Press **Shift+Enter** for a new line. Press **Enter** or click **Send** during a stream. Unsent drafts stay in the computer tab across stops, reconnects and refreshes. Sending or unpairing clears the draft. Drafts never send automatically.
