@@ -74,6 +74,8 @@ function view(title, detail, button, callback, visual = 'camera') {
   document.body.classList.remove('live', 'idle')
   const showCode = visual === 'frame' && device?.role === 'screen'
   document.body.classList.toggle('landing', showCode)
+  $('help').title = showCode ? $('help').querySelector('span').textContent : 'Help'
+  $('help').setAttribute('aria-label', $('help').title)
   $('desktopSteps').hidden = !showCode
   phoneLayout()
   $('title').textContent = title
@@ -627,37 +629,14 @@ document.onfullscreenchange = () => {
   $('full').blur()
   reveal()
 }
-const helpTabs = [$('usersTab'), $('agentsTab')]
-function selectHelpTab(selected) {
-  for (const tab of helpTabs) {
-    const active = tab === selected
-    const panel = $(tab.getAttribute('aria-controls'))
-    tab.setAttribute('aria-selected', String(active))
-    tab.tabIndex = active ? 0 : -1
-    panel.hidden = !active
-    if (active) panel.scrollTop = 0
-  }
+function selectGuide(agent) {
+  $('guide').hidden = agent
+  $('agentGuide').hidden = !agent
+  $('toAgentGuide').hidden = agent
+  $('toUserGuide').hidden = !agent
+  $(agent ? 'agentGuide' : 'guide').scrollTop = 0
 }
-if (!mobile) {
-  $('guide').setAttribute('role', 'tabpanel')
-  $('guide').setAttribute('aria-labelledby', 'usersTab')
-  for (const tab of helpTabs) {
-    tab.onclick = () => selectHelpTab(tab)
-    tab.onkeydown = event => {
-      const index = helpTabs.indexOf(tab)
-      const next = {
-        ArrowLeft: helpTabs.at(index - 1),
-        ArrowRight: helpTabs[(index + 1) % helpTabs.length],
-        Home: helpTabs[0],
-        End: helpTabs.at(-1)
-      }[event.key]
-      if (!next) return
-      event.preventDefault()
-      selectHelpTab(next)
-      next.focus()
-    }
-  }
-}
+$('guideSwitch').onclick = () => selectGuide($('agentGuide').hidden)
 let stopBanner
 function hideBanner() {
   stopBanner?.()
@@ -674,16 +653,15 @@ function showInfo(section) {
   $('heading').textContent = titles[section]
   $('heading').hidden = section === 'guide'
   for (const id of Object.keys(titles)) $(id).hidden = id !== section
-  $('helpTabs').hidden = mobile || section !== 'guide'
+  $('guideSwitch').hidden = mobile || section !== 'guide'
   $('agentGuide').hidden = true
   $('forgetError').hidden = true
   $('pairedDetails').textContent = 'This browser remembers your ' + (phone() ? 'computer' : 'phone') + '. ' + openOn + ' on both devices to reconnect automatically.'
   $('info').showModal()
   $('info').scrollTop = 0
-  if (section === 'guide') stopBanner = playHelpBanner($('helpBanner'))
-  if (!$('helpTabs').hidden) {
-    selectHelpTab($('usersTab'))
-    $('usersTab').focus()
+  if (section === 'guide') {
+    selectGuide(false)
+    stopBanner = playHelpBanner($('helpBanner'))
   }
 }
 $('help').onclick = () => showInfo('guide')

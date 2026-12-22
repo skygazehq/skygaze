@@ -74,7 +74,7 @@
   </main>
   <footer>
     <div id="footerStart">
-      <button id="help" aria-label="Help" aria-haspopup="dialog" aria-controls="info" title="Help"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.3a2.7 2.7 0 1 1 4.3 2.2c-1 .7-1.6 1-1.6 2.3M12 17h.01"/></svg></button>
+      <button id="help" aria-label="Help" aria-haspopup="dialog" aria-controls="info" title="Help"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.3a2.7 2.7 0 1 1 4.3 2.2c-1 .7-1.6 1-1.6 2.3M12 17h.01"/></svg><span>How it works</span></button>
       <button id="manage" hidden aria-haspopup="dialog" aria-controls="info" title="Manage pairing"><i aria-hidden="true"></i>Paired</button>
       <div id="status" role="status"><i></i><span id="label">Connecting</span><span id="frozenLabel">Frozen</span></div>
     </div>
@@ -125,6 +125,10 @@
   </footer>
   <dialog id="info" aria-labelledby="heading">
     <button id="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+    <button id="guideSwitch" aria-controls="guide agentGuide" hidden>
+      <span id="toAgentGuide">Agent guide <span aria-hidden="true">→</span></span>
+      <span id="toUserGuide" hidden><span aria-hidden="true">←</span> User guide</span>
+    </button>
     <h2 id="heading">How it works</h2>
     <div id="helpBanner" hidden></div>
     <section id="shortcut" hidden>
@@ -139,11 +143,7 @@
       </ol>
       <p id="shortcutHint">Use the same browser you paired with to keep your computer connected.</p>
     </section>
-    <div id="helpTabs" role="tablist" aria-label="Help for" hidden>
-      <button role="tab" id="usersTab" aria-controls="guide" aria-selected="true">Users</button>
-      <button role="tab" id="agentsTab" aria-controls="agentGuide" aria-selected="false" tabindex="-1">Agents</button>
-    </div>
-    <section id="guide" class="helpPanel" tabindex="0">
+    <section id="guide" class="helpPanel" aria-label="User guide" tabindex="0">
       <ol>
         <li>Open <b data-site>skygaze.co</b> on your computer and phone.</li>
         <li>On your phone, tap <b>Scan QR code</b>, allow camera access and scan the code on your computer.</li>
@@ -160,7 +160,7 @@
       <p>Click <b>Freeze</b>, zoom in and drag to pan. Click <b>Resume</b> for live video.</p>
       <p>Skygaze encrypts your stream and doesn’t record it. <a class="privacyLink" href="/privacy" target="_blank" rel="noopener noreferrer">Privacy &amp; contact</a></p>
     </section>
-    <section id="agentGuide" class="helpPanel" role="tabpanel" aria-labelledby="agentsTab" tabindex="0" hidden>
+    <section id="agentGuide" class="helpPanel" aria-label="Agent guide" tabindex="0" hidden>
       <h3>Pair the phone</h3>
       <p>Ask the user to open <b data-site>skygaze.co</b> on their phone. If unpaired, have them tap <b>Scan QR code</b>, allow camera access and scan the desktop code. Once you see <b>Paired</b> and <b>Live</b>, ask them to aim at the subject.</p>
       <h3>Check audio before they walk away</h3>

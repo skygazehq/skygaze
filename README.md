@@ -19,7 +19,7 @@ The latest message stays on the phone until replaced, dismissed, or disconnected
 
 Click **Freeze** on the computer to inspect a frame at the received video resolution. Zoom with the buttons or mouse wheel, drag to pan, and click the zoom value to reset. **Resume** or **Escape** returns to live video. The camera, sound and messaging continue while frozen. The frame stays in memory until you resume or disconnect.
 
-Desktop **Help** opens the **Users** guide. Select **Agents** for instructions on pairing, checking audio, messaging, inspecting frames and reconnecting. Help stays available during a stream and while frozen. **Escape** closes Help without resuming the video.
+Click **How it works** on the QR page or **?** while paired to open the user guide. Choose **Agent guide →** at the top left for instructions on pairing, checking audio, messaging, inspecting frames and reconnecting. Choose **← User guide** to return. **Escape** closes Help without resuming a frozen video.
 
 **Stop** ends video and audio, preserves pairing and keeps the camera off across reloads. Tap **Start camera** on the phone to resume. **Paired → Unpair devices** revokes access. If you clear one browser’s site data, unpair on the other device before pairing again.
 
