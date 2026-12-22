@@ -51,14 +51,18 @@ async function page(browser, options, label) {
   return p
 }
 async function checkPairingIntro(p, next) {
-  const desktop = next === '#frame'
-  const title = desktop ? 'Let your computer see through your phone' : 'let your computer see through your phone'
-  const heading = p.getByRole('heading', { name:title, exact:true })
+  const heading = p.getByRole('heading', { name:'Let your computer see through your phone', exact:true })
   const subtitle = p.locator('#detail')
   await heading.waitFor()
   await subtitle.waitFor()
-  assert.equal(await subtitle.innerText(), desktop ? 'No install required & Free' : 'no install required')
+  assert.equal(await subtitle.innerText(), 'No install required & Free')
+  assert(await p.locator('header .brand').isHidden())
+  const eye = p.locator('#landingEye')
+  await eye.evaluate(img => img.decode())
+  const logo = await eye.boundingBox()
   const [h, s, content] = await Promise.all([heading, subtitle, p.locator(next)].map(el => el.boundingBox()))
+  assert(logo && logo.y + logo.height <= h.y)
+  assert(Math.abs(logo.x + logo.width/2 - h.x - h.width/2) < 1)
   assert(Math.abs(s.x + s.width/2 - h.x - h.width/2) < 1, 'Subtitle centered under heading')
   assert(h.y + h.height <= s.y && s.y + s.height < content.y)
 }
@@ -85,7 +89,6 @@ async function scan(p) {
   await p.locator('#desktopSteps').waitFor()
   assert(await p.locator('#keepAwake').isHidden())
   await checkPairingIntro(p, '#frame')
-  await p.locator('#landingEye').evaluate(img => img.decode())
   const [privacy, github, help] = await Promise.all(['.privacyLink', '#github', '#help'].map(sel =>
     p.locator('footer ' + sel).boundingBox()))
   await checkDesktopFooter(p, false)
@@ -523,7 +526,8 @@ async function checkPhoneLayout(p, state) {
   const mid = box => box.x + box.width / 2
   const center = p.viewportSize().width / 2
   const status = await p.locator('#status').boundingBox()
-  assert(Math.abs(mid(await p.locator('.brand').boundingBox()) - center) < 1)
+  const logo = p.locator(state === 'Not paired' ? '#landingEye' : '.brand')
+  assert(Math.abs(mid(await logo.boundingBox()) - center) < 1)
   assert.equal(await p.locator('#label').textContent(), state)
   assert.equal(await p.locator('#status i').evaluate(el => getComputedStyle(el).backgroundColor),
     ['Paired', 'Live'].includes(state) ? 'rgb(0, 218, 60)' : 'rgb(255, 224, 0)')
@@ -598,7 +602,7 @@ async function brand(p) {
   await logo.evaluate(image => image.decode())
   assert.equal(await p.locator('meta[name="apple-mobile-web-app-title"]').getAttribute('content'), 'Skygaze')
   const host = new URL(url).host
-  assert.deepEqual(await p.locator('[data-site]').allTextContents(), Array(3).fill(host))
+  assert.deepEqual(await p.locator('[data-site]').allTextContents(), [host, host])
   // The isolated Netlify preview still has "pocketview" in its hostname.
   const copy = (await p.locator('body').textContent()).replaceAll(host, '')
   assert.doesNotMatch(copy, /pocketview|ok\.new/i)
@@ -641,7 +645,7 @@ async function testHomeScreen() {
   await phone.reload()
   await live('Home Screen reopened without cookie')
   const replay = await launch()
-  await replay.locator('#phoneSteps').waitFor()
+  await replay.getByRole('button', {name:'Scan QR code'}).waitFor()
   assert.equal(await identity(replay), null)
   await replay.close()
   await live('used cookie rejected without interrupting app')
@@ -653,9 +657,9 @@ async function testHomeScreen() {
   await live('original browser still paired')
   await visible(app, 'Open in another tab')
   await unpair(viewer)
-  await original.locator('#phoneSteps').waitFor()
+  await original.getByRole('button', {name:'Scan QR code'}).waitFor()
   await app.reload()
-  await app.locator('#phoneSteps').waitFor()
+  await app.getByRole('button', {name:'Scan QR code'}).waitFor()
   assert.equal(await identity(app), null)
   assert(!(await original.context().cookies(url)).some(c => c.name === cookieName))
   await app.close()
@@ -667,10 +671,9 @@ async function scanWithPhone() {
   await phone.goto(url)
   const scanButton = phone.getByRole('button', {name:'Scan QR code', exact:true})
   await scanButton.waitFor()
-  await checkPairingIntro(phone, '#phoneSteps')
-  assert.deepEqual(await phone.locator('#phoneSteps li').allTextContents(), [
-    'Open ' + new URL(url).host + ' on your PC', 'Scan the QR to start streaming'
-  ])
+  await checkPairingIntro(phone, '#action')
+  assert.equal(await phone.locator('main li').count(), 0)
+  assert(await phone.getByRole('button', {name:'Use this device as a screen'}).isVisible())
   await phone.locator('footer #addHome + #status').waitFor()
   await shortcut(phone)
   if (!safari) await phone.screenshot({path:out+'scan-home.png',scale:'css'})
@@ -720,7 +723,9 @@ async function scanWithPhone() {
   await visible(phone,'Allow camera access')
   await phone.getByRole('button',{name:'Try again'}).tap()
   await phone.locator('#qr video').waitFor()
+  assert(await phone.locator('#landingEye').isHidden())
   await phone.getByRole('button',{name:'Cancel'}).tap()
+  await checkPairingIntro(phone, '#action')
   assert(await phone.evaluate(()=>window.scannerTrack.readyState === 'ended'))
   await scanButton.click()
   await phone.locator('#qr video').waitFor()
@@ -770,7 +775,7 @@ try {
     await viewer.locator('#messageInput').press('Enter')
     await phone.locator('#messageText').filter({hasText:'Relay test'}).waitFor()
     await unpair(viewer)
-    await phone.locator('#phoneSteps').waitFor()
+    await phone.getByRole('button', {name:'Scan QR code'}).waitFor()
     assert.deepEqual(errors,[])
     console.log('Selected relay confirmed, message received and pair removed')
   } else {
@@ -986,7 +991,7 @@ try {
   }
   await viewer.locator('#messageInput').fill('Clear on unpair')
   await unpair(viewer)
-  await phone.locator('#phoneSteps').waitFor()
+  await phone.getByRole('button', {name:'Scan QR code'}).waitFor()
   await phone.locator('#addHome').waitFor()
   assert.notEqual(await scan(viewer),invitation)
   assert(await viewer.locator('#messageForm').isHidden())
@@ -1014,7 +1019,7 @@ try {
   await live('phone reconnected after in-page scan')
   if (safari) await testHomeScreen()
   else await unpair(viewer)
-  await phone.locator('#phoneSteps').waitFor()
+  await phone.getByRole('button', {name:'Scan QR code'}).waitFor()
   assert.deepEqual(errors,[])
   console.log('unpaired both browsers, fresh QR, no page errors')
   }

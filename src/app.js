@@ -24,6 +24,8 @@ const storageKey = 'pocketview.v1'
 const address = location.host
 const signalAddress = webOrigins.has(location.origin) ? signalHost : address
 const openOn = 'Open ' + address
+const introTitle = 'Let your computer see through your phone'
+const introDetail = 'No install required & Free'
 const mobile = /Android.+Mobile|iPhone|iPod|Windows Phone/i.test(navigator.userAgent)
 const apple = /iPhone|iPod/i.test(navigator.userAgent)
 const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches
@@ -71,7 +73,7 @@ function view(title, detail, button, callback, visual = 'camera') {
     hideWakeOption()
     releaseWake()
   }
-  document.body.classList.remove('live', 'idle')
+  document.body.classList.remove('live', 'idle', 'scanHome')
   const showCode = visual === 'frame' && device?.role === 'screen'
   document.body.classList.toggle('landing', showCode)
   $('help').title = showCode ? $('help').querySelector('span').textContent : 'Help'
@@ -82,7 +84,6 @@ function view(title, detail, button, callback, visual = 'camera') {
   $('detail').textContent = detail
   $('title').hidden = !title
   $('detail').hidden = !detail
-  $('phoneSteps').hidden = true
   $('action').hidden = !button
   $('action').textContent = button || ''
   $('action').onclick = callback || null
@@ -371,7 +372,7 @@ async function receive(msg) {
         type: 'svg', margin: 4, color: { dark: '#15181f' }
       })
       status('')
-      view('Let your computer see through your phone', 'No install required & Free', null, null, 'frame')
+      view(introTitle, introDetail, null, null, 'frame')
       clearTimeout(renew)
       renew = setTimeout(() => send('renew'), msg.lifetime - 10000)
       break
@@ -505,8 +506,8 @@ async function newScreen() {
 function phoneHome() {
   releaseCamera()
   status('Not paired')
-  view('let your computer see through your phone', 'no install required', 'Scan QR code', scanCamera)
-  $('phoneSteps').hidden = false
+  view(introTitle, introDetail, 'Scan QR code', scanCamera)
+  document.body.classList.add('scanHome')
   if ($('scanIcon')) $('action').prepend($('scanIcon').content.cloneNode(true))
   showShortcut()
   $('alternate').hidden = false

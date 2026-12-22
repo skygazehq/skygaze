@@ -11,7 +11,7 @@
     --field:#f6f7f9;--placeholder:#535a64;--disabled:#dfe2e7;
   }
   body:not(.live) .brand{filter:invert(1)}
-  body:not(.live,.landing)::before,body:not(.live)::after{display:none}
+  body:not(.live,.landing,.scanHome)::before,body:not(.live)::after{display:none}
 }
 /* Controls directly over a camera image always use the dark palette. */
 .live :is(header,#inspection,#phoneMessage,#speechNotice),.live:has(#controls:not([hidden])) footer{
@@ -63,18 +63,6 @@ p{color:var(--muted);text-wrap:pretty}
 #detail{margin-top:12px;max-width:420px;font-size:17px;letter-spacing:-.018em;text-wrap:balance;overflow-wrap:anywhere}
 #detail button,#pairingHelp{display:inline;padding:0;height:auto;background:none;border:0;font:inherit;letter-spacing:inherit;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
 #detail button:hover,#pairingHelp:hover{color:var(--active)}
-main:has(.steps:not([hidden])){
-  padding-block:clamp(4px,calc(12dvh - 66px),26px);
-  & #title{order:-1;max-width:14em;font-size:clamp(21px,6.85vw,36px);letter-spacing:-.041em}
-  & #detail{order:-1;margin:9px 0 clamp(24px,4.6dvh,44px)}
-  & #frame{margin:0}
-  & #visual{margin-bottom:clamp(22px,4dvh,38px)}
-}
-.steps{margin:0;max-width:100%;font-size:18px;line-height:1.35;font-weight:400;letter-spacing:-.015em;overflow-wrap:anywhere}
-ol.steps{padding-left:1.3em;text-align:left}
-.steps li{padding-inline-start:.16em}
-.steps li+li{margin-top:10px}
-.steps li::marker{color:var(--accent);font-weight:800}
 .primary,.danger{height:54px;font-size:17px;font-weight:750;margin-top:30px;padding:0 32px}
 .primary{color:var(--ink);background:var(--accent)}
 .primary:hover,#sendMessage:enabled:hover{background:var(--active)}
@@ -97,8 +85,7 @@ main #addHome .homeShort,footer #addHome .homeFull{display:none}
 #video{display:none;position:fixed;width:100%;height:100%;inset:0;object-fit:contain;background:black;z-index:-1}
 body.live #video{display:block}
 .live:has(#controls:not([hidden])) #video{height:100dvh;object-fit:cover}
-#phoneSteps,#action:has(svg){width:min(305px,100%)}
-#action:has(svg){gap:10px}
+#action:has(svg){width:min(305px,100%);gap:10px}
 #action svg{width:22px;height:22px;stroke-width:2}
 .scanning #frame{width:min(68vw,35dvh,350px)}
 .scanning main{padding-block:12px}
@@ -275,19 +262,11 @@ body:not(.landing) #github,#landingEye,footer .privacyLink{display:none}
  #viewerTools #sound span{display:none}
 }
 @media(max-width:370px){
- body:has(#phoneSteps:not([hidden])) footer,footer:has(#addHome:not([hidden])){padding-inline:14px}
+ .scanHome footer,footer:has(#addHome:not([hidden])){padding-inline:14px}
  .live header,.live footer{padding-inline:12px}
  #stop svg{display:none}
  #mic{min-width:104px}
  .live #controls button{padding:0 11px;font-size:14px}
-}
-@media(max-height:660px){
- main:has(.steps:not([hidden])){
-   padding-block:4px;
-   & #title{font-size:clamp(21px,6.85vw,28px)}
-   & #detail{margin:6px 0 18px}
-   & #visual{margin-bottom:18px}
- }
 }
 .handset header{
   display:grid;grid-template-columns:1fr auto 1fr;
@@ -306,13 +285,15 @@ body:not(.landing) #github,#landingEye,footer .privacyLink{display:none}
 }
 .handset #status i{flex:none;background:#ffe000;border:0}
 .handset #status:is([data-kind=paired],[data-kind=live]) i{background:#00da3c}
-.handset:has(#phoneSteps:not([hidden])) #status i{animation:none}
+.scanHome{grid-template-rows:1fr auto}
+.scanHome #status i{animation:none}
 @media (orientation:portrait),(min-height:531px){
- main:has(#phoneSteps:not([hidden])),.handset:has(#status[data-kind=paired]) main{
+ .scanHome main,.handset:has(#status[data-kind=paired]) main{
    align-self:stretch;
    padding-block:clamp(4px,15dvh - 64px,100px);
-   & #phoneSteps{margin-top:auto}
  }
+ .scanHome main{padding-top:max(14dvh,env(safe-area-inset-top))}
+ .scanHome #landingEye,.scanHome #action{margin-top:auto}
  /* Leave the same space as the secondary action under Scan QR code. */
  .handset:has(#status[data-kind=paired]) #action{margin-top:auto;margin-bottom:54px}
 }
@@ -323,19 +304,9 @@ body:not(.landing) #github,#landingEye,footer .privacyLink{display:none}
  h1{font-size:25px}
  #detail{margin-top:6px;max-width:90vw;font-size:14px}
  .primary{margin-top:12px;height:44px}
- body:has(.steps:not([hidden])) header{padding-block:4px}
- main:has(.steps:not([hidden])){
-   display:grid;grid-template-columns:auto auto;justify-content:center;column-gap:4vw;
-   & :is(#title,#detail,#phoneSteps){grid-column:1/-1;justify-self:center}
-   & #title{font-size:clamp(18px,3.5vw,24px);max-width:none}
-   & #detail{margin:4px 0 8px}
-   & #frame{width:clamp(166px,100dvh - 184px,180px)}
-   & #visual{margin:0;justify-self:end}
-   & #action,& #alternate{margin-top:10px}
-   & .steps{font-size:16px}
- }
+ .scanHome #action{margin-top:0}
  .handset:has(#status[data-kind=paired]) header{padding-block:4px}
- .handset main:has(#phoneSteps:not([hidden])),.handset:has(#status[data-kind=paired]) main{
+ .handset:has(#status[data-kind=paired]) main{
    align-self:end;padding-block:4px clamp(4px,50dvh - 145px,120px);
  }
 }
@@ -345,14 +316,11 @@ body:not(.landing) #github,#landingEye,footer .privacyLink{display:none}
 }
 body:not(.handset,.landing) #title{font-size:clamp(24px,3.15vw,28px)}
 body:not(.handset,.landing) #detail{font-size:14px}
-/* The QR landing page has its own centered layout. Keep the camera scanner separate. */
-.landing{
+/* Both pairing screens share the same intro, with different actions and footers. */
+.landing,.scanHome{
   --unit:clamp(1px,min(.093vw,.149dvh),1.45px);
-  --edge:clamp(16px,4vw,72px);
   --caption:#aaa;
-  grid-template-rows:1fr auto 1fr;
   &::after,& header{display:none}
-  & main{grid-row:2;padding:calc(15 * var(--unit)) 16px 0}
   & #landingEye{
     display:block;order:-2;width:calc(80 * var(--unit));height:auto;margin-bottom:calc(16 * var(--unit));
     filter:drop-shadow(0 0 1px #568cff85) drop-shadow(0 5px 12px #5d8bff66);
@@ -360,6 +328,11 @@ body:not(.handset,.landing) #detail{font-size:14px}
   & #title{order:-1;font-size:min(28px,24.5 * var(--unit));font-weight:750;line-height:1.18;letter-spacing:-.038em;max-width:11.3em}
   & #detail,& #desktopSteps{font-size:min(14px,12 * var(--unit));line-height:1.4;font-weight:400;letter-spacing:-.008em}
   & #detail{order:-1;color:var(--caption);letter-spacing:.008em;margin:calc(5 * var(--unit)) 0 calc(23 * var(--unit))}
+}
+.landing{
+  --edge:clamp(16px,4vw,72px);
+  grid-template-rows:1fr auto 1fr;
+  & main{grid-row:2;padding:calc(15 * var(--unit)) 16px 0}
   & #visual{margin:0 0 calc(23 * var(--unit))}
   & #frame{width:calc(135 * var(--unit));width:round(nearest,calc(135 * var(--unit)),1px);margin:0}
   & #qr svg{border-radius:9%;box-shadow:none}
@@ -382,20 +355,24 @@ body:not(.handset,.landing) #detail{font-size:14px}
   & footer .privacyLink{justify-self:end}
 }
 @media(prefers-color-scheme:light){
-  .landing{
+  .landing,.scanHome{
     --caption:#384052;
     --dots:#00000016;
     & #landingEye{filter:drop-shadow(0 1px 1px #6691fc99) drop-shadow(0 5px 11px #527bf752)}
+  }
+  .landing{
     & #qr svg{box-shadow:0 0 0 1px #d7ddeb}
     & footer{padding-bottom:max(env(safe-area-inset-bottom),calc(10 * var(--unit)))}
   }
 }
 @media(max-height:500px){
-  .landing{
-    & main{padding-block:12px}
+  .landing,.scanHome{
     & #landingEye{width:60px;margin-bottom:10px}
     & #title{font-size:22px}
     & #detail,& #visual{margin-bottom:12px}
+  }
+  .landing{
+    & main{padding-block:12px}
     & footer{padding-bottom:env(safe-area-inset-bottom)}
   }
 }
