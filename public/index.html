@@ -74,12 +74,6 @@
       <span class="homeShort">Add to Home Screen</span>
     </button>
     <button id="alternate" class="text" hidden></button>
-    <div id="wakeOption" hidden>
-      <button id="keepAwake" role="switch" aria-checked="false" aria-describedby="wakeNote">
-        Keep awake<span aria-hidden="true"></span>
-      </button>
-      <p id="wakeNote" role="status"></p>
-    </div>
   </main>
   <footer>
     <div id="status" role="status"><i></i><span id="label">Connecting</span><span id="frozenLabel">Frozen</span></div>
@@ -104,6 +98,12 @@
         <span>Send</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg>
       </button>
     </form>
+    <div id="wakeOption" hidden>
+      <button id="keepAwake" role="switch" aria-checked="false" aria-describedby="wakeNote">
+        Keep awake<span aria-hidden="true"></span>
+      </button>
+      <p id="wakeNote" role="status"></p>
+    </div>
     <div id="viewerTools">
     <button id="freeze" hidden aria-label="Freeze frame" title="Freeze frame">
       <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 3H4v4m12-4h4v4M4 17v4h4m12-4v4h-4"/><path class="pause" d="M10 8v8m4-8v8" stroke-width="2.6"/><path class="play" d="m10 8 6 4-6 4Z" fill="currentColor"/></svg>

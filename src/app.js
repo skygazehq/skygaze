@@ -118,8 +118,16 @@ function renderWake(note) {
   const supported = !!navigator.wakeLock?.request
   $('keepAwake').disabled = !supported
   $('keepAwake').setAttribute('aria-checked', String(supported && !!device.keepAwake))
+  $('wakeNote').classList.toggle('hint', supported && !note)
   $('wakeNote').textContent = !supported ? 'This browser doesn’t support Keep awake.' :
     note || 'Keeps the screen on while this tab is visible.'
+}
+
+function showWakeOption() {
+  if (mobile || device.role !== 'screen' || !device.paired) return
+  $('wakeOption').hidden = false
+  renderWake()
+  keepAwake()
 }
 
 function setWakePreference(enabled, note) {
@@ -160,6 +168,7 @@ async function keepAwake() {
 }
 
 function display(stream) {
+  $('wakeOption').hidden = true
   document.body.classList.add('live')
   frames.show(!phone())
   $('controls').hidden = !phone()
@@ -238,7 +247,10 @@ function pausedView() {
     view('Already paired', 'Unpair this phone first, then scan the code on your new computer.', 'Manage pairing', () => showInfo('pairing'))
   } else if (phone()) {
     view('Camera stopped', 'Your computer is still paired.', 'Start camera', resumeCamera)
-  } else view('Camera stopped', 'Tap Start camera on your phone to resume.')
+  } else {
+    view('Camera stopped', 'Tap Start camera on your phone to resume.')
+    showWakeOption()
+  }
 }
 
 function stop() {
@@ -274,11 +286,7 @@ function waiting() {
     replace.textContent = 'connect a new phone'
     replace.onclick = () => showInfo('pairing')
     $('detail').append(replace, '.')
-    if (!mobile && device.paired) {
-      $('wakeOption').hidden = false
-      renderWake()
-      keepAwake()
-    }
+    showWakeOption()
   }
 }
 

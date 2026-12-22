@@ -447,6 +447,14 @@ async function testLatePermission() {
   await phone.locator('#action').tap()
   await live('late microphone approval discarded after Stop')
 }
+async function checkWakeFooter() {
+  const toggle = viewer.locator('footer').getByRole('switch', { name:'Keep awake' })
+  const box = await toggle.boundingBox()
+  const form = await viewer.locator('#messageForm').boundingBox()
+  assert(box && form && box.x > form.x + form.width)
+  assert(Math.abs(box.y + box.height/2 - form.y - form.height/2) < 1)
+  return toggle
+}
 async function checkPhoneLayout(p, state) {
   const mid = box => box.x + box.width / 2
   const center = p.viewportSize().width / 2
@@ -751,6 +759,16 @@ try {
   await phone.locator('#stop').tap()
   await visible(viewer,'Camera stopped')
   await testDesktopHelp()
+  assert(await phone.locator('#keepAwake').isHidden())
+  // The headless Chromium shell denies screen wake locks by default.
+  const cdp = await viewer.context().newCDPSession(viewer)
+  const { targetInfo: { browserContextId } } = await cdp.send('Target.getTargetInfo')
+  const permission = { browserContextId, origin:new URL(url).origin, permission:{ name:'screen-wake-lock' } }
+  await cdp.send('Browser.setPermission', { ...permission, setting:'granted' })
+  const keepAwake = await checkWakeFooter()
+  assert.equal(await keepAwake.getAttribute('aria-checked'), 'false')
+  await keepAwake.press('Space')
+  assert.equal(await keepAwake.getAttribute('aria-checked'), 'true')
   assert(await phone.locator('#phoneMessage').isHidden() && await viewer.locator('#messageForm').isVisible())
   assert(await viewer.locator('#still').isHidden() && await viewer.locator('#freeze').isHidden())
   assert.equal(await draft.inputValue(),'Unsent draft')
@@ -819,14 +837,7 @@ try {
   const oldScreen = await viewer.context().storageState()
   await phone.close()
   await visible(viewer,'Phone paired')
-  // The headless Chromium shell denies screen wake locks by default.
-  const cdp = await viewer.context().newCDPSession(viewer)
-  const { targetInfo: { browserContextId } } = await cdp.send('Target.getTargetInfo')
-  const permission = { browserContextId, origin:new URL(url).origin, permission:{ name:'screen-wake-lock' } }
-  await cdp.send('Browser.setPermission', { ...permission, setting:'granted' })
-  const keepAwake = viewer.getByRole('switch', { name:'Keep awake' })
-  assert.equal(await keepAwake.getAttribute('aria-checked'), 'false')
-  await keepAwake.press('Space')
+  await checkWakeFooter()
   assert.equal(await keepAwake.getAttribute('aria-checked'), 'true')
   await viewer.addInitScript(() => {
     const request = navigator.wakeLock.request.bind(navigator.wakeLock)
