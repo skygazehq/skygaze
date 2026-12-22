@@ -358,8 +358,7 @@ body:not(.landing) #github,#landingEye,footer .privacyLink{display:none}
   }
   & #title{order:-1;font-size:calc(24.5 * var(--unit));font-weight:750;line-height:1.18;letter-spacing:-.038em;max-width:11.3em}
   & #detail,& #desktopSteps{font-size:calc(12 * var(--unit));line-height:1.4;font-weight:400;letter-spacing:-.008em}
-  & #detail{order:-1;position:relative;color:var(--caption);letter-spacing:.008em;margin:calc(5 * var(--unit)) 0 calc(23 * var(--unit))}
-  & #detail small{position:absolute;bottom:.06em;margin-left:.25em;white-space:nowrap;color:var(--text);font-size:.75em}
+  & #detail{order:-1;color:var(--caption);letter-spacing:.008em;margin:calc(5 * var(--unit)) 0 calc(23 * var(--unit))}
   & #visual{margin:0 0 calc(23 * var(--unit))}
   & #frame{width:calc(135 * var(--unit));width:round(nearest,calc(135 * var(--unit)),1px);margin:0}
   & #qr svg{border-radius:9%;box-shadow:none}
@@ -388,7 +387,6 @@ body:not(.landing) #github,#landingEye,footer .privacyLink{display:none}
     --dots:#00000016;
     & #landingEye{filter:drop-shadow(0 1px 1px #6691fc99) drop-shadow(0 5px 11px #527bf752)}
     & #qr svg{box-shadow:0 0 0 1px #d7ddeb}
-    & #detail small{display:none}
     & footer{padding-bottom:max(env(safe-area-inset-bottom),calc(10 * var(--unit)))}
   }
 }

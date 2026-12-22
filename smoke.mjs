@@ -57,8 +57,9 @@ async function checkPairingIntro(p, next) {
   const subtitle = p.locator('#detail')
   await heading.waitFor()
   await subtitle.waitFor()
-  assert.match(await subtitle.innerText(), desktop ? /^No install required(\s*& free)?$/ : /^no install required$/)
+  assert.equal(await subtitle.innerText(), desktop ? 'No install required & Free' : 'no install required')
   const [h, s, content] = await Promise.all([heading, subtitle, p.locator(next)].map(el => el.boundingBox()))
+  assert(Math.abs(s.x + s.width/2 - h.x - h.width/2) < 1, 'Subtitle centered under heading')
   assert(h.y + h.height <= s.y && s.y + s.height < content.y)
 }
 async function scan(p) {
@@ -704,7 +705,6 @@ try {
     const dark = colorScheme === 'dark'
     assert.equal(await viewer.locator('html').evaluate(el => getComputedStyle(el).backgroundColor),
       dark ? 'rgb(22, 23, 25)' : 'rgb(255, 255, 255)')
-    assert.equal(await viewer.locator('#detail small').isVisible(), dark)
     assert.equal(await scan(viewer) === invitation, true, 'Switching themes must preserve the pairing code')
   }
   if (forceRelay) {

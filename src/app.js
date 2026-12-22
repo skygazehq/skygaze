@@ -388,10 +388,7 @@ async function receive(msg) {
         type: 'svg', margin: 4, color: { dark: '#15181f' }
       })
       status('Waiting for phone')
-      view('Let your computer see through your phone', 'No install required', null, null, 'frame')
-      const free = document.createElement('small')
-      free.textContent = ' & free'
-      $('detail').append(free)
+      view('Let your computer see through your phone', 'No install required & Free', null, null, 'frame')
       clearTimeout(renew)
       renew = setTimeout(() => send('renew'), msg.lifetime - 10000)
       break
