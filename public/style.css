@@ -11,7 +11,7 @@
     --field:#f6f7f9;--placeholder:#535a64;--disabled:#dfe2e7;
   }
   body:not(.live) .brand{filter:invert(1)}
-  body:not(.live)::before,body:not(.live)::after{display:none}
+  body:not(.live,.landing)::before,body:not(.live)::after{display:none}
 }
 /* Controls directly over a camera image always use the dark palette. */
 .live :is(header,#inspection,#phoneMessage,#speechNotice),.live:has(#controls:not([hidden])) footer{
@@ -21,7 +21,7 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto;isolation:isolate}
-body::before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(#ffffff16 .9px,transparent 1.1px) center / 20px 20px;mask-image:radial-gradient(ellipse 58% 65% at 50% 43%,black 5%,transparent 95%)}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(var(--dots,#ffffff16) .9px,transparent 1.1px) center / 20px 20px;mask-image:radial-gradient(ellipse 58% 65% at 50% 43%,black 5%,transparent 95%)}
 body::after{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(ellipse 45% 55% at 50% 42%,color-mix(in srgb,var(--accent) 3%,transparent),transparent)}
 header,footer,nav,button,#status,#controls{display:flex;align-items:center}
 header,footer{justify-content:space-between;padding:0 max(var(--space),env(safe-area-inset-right)) 0 max(var(--space),env(safe-area-inset-left));transition:opacity .2s}
@@ -348,9 +348,9 @@ body:not(.landing) #github,#landingEye,footer .privacyLink{display:none}
 .landing{
   --unit:clamp(1px,min(.093vw,.149dvh),1.45px);
   --edge:clamp(16px,4vw,72px);
-  --caption:#c9cfd9;
+  --caption:#aaa;
   grid-template-rows:1fr auto 1fr;
-  &::before,&::after,& header{display:none}
+  &::after,& header{display:none}
   & main{grid-row:2;padding:calc(15 * var(--unit)) 16px 0}
   & #landingEye{
     display:block;order:-2;width:calc(80 * var(--unit));height:auto;margin-bottom:calc(16 * var(--unit));
@@ -385,6 +385,7 @@ body:not(.landing) #github,#landingEye,footer .privacyLink{display:none}
 @media(prefers-color-scheme:light){
   .landing{
     --caption:#384052;
+    --dots:#00000016;
     & #landingEye{filter:drop-shadow(0 1px 1px #6691fc99) drop-shadow(0 5px 11px #527bf752)}
     & #qr svg{box-shadow:0 0 0 1px #d7ddeb}
     & #detail small{display:none}
