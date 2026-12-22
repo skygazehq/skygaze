@@ -79,12 +79,15 @@ function view(title, detail, button, callback, visual = 'camera') {
     releaseWake()
   }
   document.body.classList.remove('live', 'idle')
+  const showCode = visual === 'frame' && device?.role === 'screen'
+  if (showCode && $('desktopSteps').hidden) document.querySelector('footer').append($('help'))
+  if (!showCode && !$('desktopSteps').hidden) $('manage').after($('help'))
+  $('desktopSteps').hidden = !showCode
   phoneLayout()
   $('title').textContent = title
   $('detail').textContent = detail
   $('title').hidden = !title
   $('detail').hidden = !detail
-  $('desktopSteps').hidden = true
   $('phoneSteps').hidden = true
   $('action').hidden = !button
   $('action').textContent = button || ''
@@ -380,7 +383,6 @@ async function receive(msg) {
       $('qr').innerHTML = await QRCode.toString(location.origin + '/#' + device.id + '.' + msg.code, { type: 'svg', margin: 4 })
       status('Waiting for phone')
       view(pairingTitle, pairingSubtitle, null, null, 'frame')
-      $('desktopSteps').hidden = false
       clearTimeout(renew)
       renew = setTimeout(() => send('renew'), msg.lifetime - 10000)
       break

@@ -21,14 +21,15 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 main{align-self:center;display:flex;align-items:center;flex-direction:column;text-align:center;padding:22px 20px 32px}
 #visual{margin-bottom:30px}
 #visual:has(> #camera:not([hidden])){display:none}
-#frame{width:clamp(200px,min(32vh,58vw),300px);position:relative;--offset:-13px;margin:13px 0 14px}
+#frame{width:clamp(170px,min(26vh,58vw),240px);position:relative;--offset:-13px;margin:13px 0 14px}
 body:not(.scanning) #frame i{display:none}
 #frame i{position:absolute;width:28px;height:28px;border:3px solid var(--accent);border-width:3px 0 0 3px;border-radius:14px 0 0 0}
 #frame i:nth-child(1){top:var(--offset);left:var(--offset)}
 #frame i:nth-child(2){top:var(--offset);right:var(--offset);transform:rotate(90deg)}
 #frame i:nth-child(3){bottom:var(--offset);right:var(--offset);transform:rotate(180deg)}
 #frame i:nth-child(4){bottom:var(--offset);left:var(--offset);transform:rotate(270deg)}
-#qr svg{stroke:none;stroke-width:1;stroke-linecap:butt;display:block;width:100%;height:auto;aspect-ratio:1;border-radius:16px;box-shadow:0 18px 55px #0004;background:white}
+/* WebKit can drop thin QR strokes when crispEdges rounds a scaled SVG. */
+#qr svg{shape-rendering:geometricPrecision;stroke:none;stroke-width:1;stroke-linecap:butt;display:block;width:100%;height:auto;aspect-ratio:1;border-radius:16px;box-shadow:0 18px 55px #0004;background:white}
 #loading{width:46px;aspect-ratio:1;border-radius:50%;border:3px solid #ffffff20;border-top-color:var(--accent);animation:spin .9s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 h1,h2,p{margin:0}
@@ -44,7 +45,9 @@ main:has(.steps:not([hidden])){
   & #frame{margin:0}
   & #visual{margin-bottom:clamp(22px,4dvh,38px)}
 }
-.steps{margin:0;padding-left:1.3em;max-width:100%;text-align:left;font-size:18px;line-height:1.35;font-weight:400;letter-spacing:-.015em;overflow-wrap:anywhere}
+.steps{margin:0;max-width:100%;font-size:18px;line-height:1.35;font-weight:400;letter-spacing:-.015em;overflow-wrap:anywhere}
+ol.steps{padding-left:1.3em;text-align:left}
+#desktopSteps{color:inherit;text-wrap:balance}
 .steps li{padding-inline-start:.16em}
 .steps li+li{margin-top:10px}
 .steps li::marker{color:var(--accent);font-weight:800}
@@ -113,10 +116,12 @@ footer:has(#messageForm:not([hidden])){position:fixed;inset:auto 0 0;display:gri
 #viewerTools{display:flex;align-items:center;gap:8px;justify-self:end}
 #viewerTools:not(:has(button:not([hidden]))){display:none}
 #wakeOption{position:relative;justify-self:end;display:flex;align-items:center;gap:10px}
-body:has(#wakeOption #help) header nav{min-height:42px}
-#wakeOption #help{width:44px;height:44px;padding:0}
-#wakeOption #help span,#wakeOption #help circle{display:none}
-#wakeOption #help svg{width:30px;height:30px}
+body:has(#wakeOption #help) header nav,body:has(#desktopSteps:not([hidden])) header nav{min-height:42px}
+body:not(.handset) footer #help{
+  width:44px;height:44px;padding:0;
+  & span,& circle{display:none}
+  & svg{width:30px;height:30px}
+}
 #keepAwake{height:44px;gap:12px;padding:0 14px 0 17px;white-space:nowrap}
 #keepAwake span{width:34px;height:20px;padding:3px;border-radius:20px;background:#55575b;transition:background .15s}
 #keepAwake span::before{content:"";display:block;width:14px;height:14px;border-radius:50%;background:white;transition:transform .15s}
@@ -223,6 +228,12 @@ dialog li::before{content:counter(steps);position:absolute;left:0;background:#ff
 .privacyLink{color:inherit;text-underline-offset:3px}
 .privacyLink:hover,.privacyLink:focus-visible{color:white}
 footer .privacyLink{display:none;text-decoration:none}
+body:has(#desktopSteps:not([hidden])) footer{
+  display:grid;grid-template-columns:1fr auto 1fr;
+  & .privacyLink{grid-area:1/1;justify-self:start}
+  & #status{grid-area:1/2}
+  & #help{grid-area:1/3;justify-self:end}
+}
 @media(min-width:561px) and (min-height:521px){
  body:has(#desktopSteps:not([hidden])) footer .privacyLink{display:block}
 }
@@ -263,11 +274,14 @@ footer .privacyLink{display:none;text-decoration:none}
  .live #controls button{padding:0 11px;font-size:14px}
 }
 @media(max-height:660px){
+ body:has(#desktopSteps:not([hidden])){
+   & header nav{min-height:0}
+   & footer{min-height:0;padding-block:10px calc(10px + env(safe-area-inset-bottom))}
+ }
  main:has(.steps:not([hidden])){
    padding-block:4px;
    & #title{font-size:clamp(21px,6.85vw,28px)}
    & #detail{margin:6px 0 18px}
-   & #frame{width:clamp(170px,31dvh,205px)}
    & #visual{margin-bottom:18px}
  }
 }
@@ -312,7 +326,7 @@ footer .privacyLink{display:none;text-decoration:none}
    & :is(#title,#detail,#phoneSteps){grid-column:1/-1;justify-self:center}
    & #title{font-size:clamp(18px,3.5vw,24px);max-width:none}
    & #detail{margin:4px 0 8px}
-   & #frame{width:clamp(166px,100dvh - 184px,220px)}
+   & #frame{width:clamp(166px,100dvh - 184px,180px)}
    & #visual{margin:0;justify-self:end}
    & #action,& #alternate{margin-top:10px}
    & .steps{font-size:16px}
@@ -320,6 +334,12 @@ footer .privacyLink{display:none;text-decoration:none}
  .handset:has(#status[data-kind=paired]) header{padding-block:4px}
  .handset main:has(#phoneSteps:not([hidden])),.handset:has(#status[data-kind=paired]) main{
    align-self:end;padding-block:4px clamp(4px,50dvh - 145px,120px);
+ }
+}
+@media(max-height:350px) and (orientation:landscape){
+ body:has(#desktopSteps:not([hidden])){
+   & main{padding-block:0}
+   & footer{padding-block:6px calc(6px + env(safe-area-inset-bottom))}
  }
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

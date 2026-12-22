@@ -63,9 +63,16 @@ async function scan(p) {
   await p.locator('#desktopSteps').waitFor()
   assert(await p.locator('#keepAwake').isHidden())
   await checkPairingIntro(p, '#frame')
-  assert.deepEqual(await p.locator('#desktopSteps li').allTextContents(), [
-    'Open ' + new URL(url).host + ' on your phone', 'Scan the QR code to start streaming'
-  ])
+  const [privacy, status, help] = await Promise.all(['.privacyLink', '#status', '#help'].map(sel =>
+    p.locator('footer ' + sel).boundingBox()))
+  assert.equal(await p.locator('#label').textContent(), 'Waiting for phone')
+  assert(Math.abs(status.x + status.width/2 - p.viewportSize().width/2) < 1)
+  assert(privacy && privacy.x + privacy.width < status.x)
+  assert(help && help.x > status.x + status.width)
+  assert(Math.abs(help.y + help.height/2 - status.y - status.height/2) < 1)
+  assert(await p.locator('#help span').isHidden())
+  assert.equal(await p.locator('p#desktopSteps').innerText(), 'Scan the QR code to start streaming')
+  assert((await p.locator('#qr').boundingBox()).width <= 240)
   const im = PNG.sync.read(await p.locator('#qr').screenshot())
   const qr = jsQR(new Uint8ClampedArray(im.data), im.width, im.height)
   assert(qr && qr.data.startsWith(url + '#'), 'QR must be readable and contain the right host')
@@ -533,7 +540,7 @@ async function brand(p) {
   await logo.evaluate(image => image.decode())
   assert.equal(await p.locator('meta[name="apple-mobile-web-app-title"]').getAttribute('content'), 'Skygaze')
   const host = new URL(url).host
-  assert.deepEqual(await p.locator('[data-site]').allTextContents(), Array(4).fill(host))
+  assert.deepEqual(await p.locator('[data-site]').allTextContents(), Array(3).fill(host))
   // The isolated Netlify preview still has "pocketview" in its hostname.
   const copy = (await p.locator('body').textContent()).replaceAll(host, '')
   assert.doesNotMatch(copy, /pocketview|ok\.new/i)
