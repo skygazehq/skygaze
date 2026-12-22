@@ -75,7 +75,7 @@ function phoneLayout() {
 function view(title, detail, button, callback, visual = 'camera') {
   clearTimeout(idle)
   if (!$('wakeOption').hidden) {
-    $('wakeOption').hidden = true
+    hideWakeOption()
     releaseWake()
   }
   document.body.classList.remove('live', 'idle')
@@ -123,11 +123,24 @@ function renderWake(note) {
     note || 'Keeps the screen on while this tab is visible.'
 }
 
-function showWakeOption() {
+function showWakeOption(stopped = false) {
   if (mobile || device.role !== 'screen' || !device.paired) return
   $('wakeOption').hidden = false
+  if (stopped) {
+    $('manage').hidden = true
+    $('pairingHelp').hidden = false
+    $('wakeOption').append($('help'))
+  }
   renderWake()
   keepAwake()
+}
+
+function hideWakeOption() {
+  $('wakeOption').hidden = true
+  if ($('wakeOption').contains($('help'))) {
+    $('manage').after($('help'))
+    $('pairingHelp').hidden = true
+  }
 }
 
 function setWakePreference(enabled, note) {
@@ -168,7 +181,7 @@ async function keepAwake() {
 }
 
 function display(stream) {
-  $('wakeOption').hidden = true
+  hideWakeOption()
   document.body.classList.add('live')
   frames.show(!phone())
   $('controls').hidden = !phone()
@@ -211,7 +224,7 @@ function closeFeed() {
   link.close()
   releaseCamera()
   video.srcObject = null
-  $('wakeOption').hidden = true
+  hideWakeOption()
   releaseWake()
 }
 
@@ -249,7 +262,7 @@ function pausedView() {
     view('Camera stopped', 'Your computer is still paired.', 'Start camera', resumeCamera)
   } else {
     view('Camera stopped', 'Tap Start camera on your phone to resume.')
-    showWakeOption()
+    showWakeOption(true)
   }
 }
 
@@ -672,6 +685,10 @@ function showInfo(section) {
 }
 $('help').onclick = () => showInfo('guide')
 $('manage').onclick = () => showInfo('pairing')
+$('pairingHelp').onclick = () => {
+  showInfo('pairing')
+  $('close').focus()
+}
 function updateShortcutHint() {
   if (!apple) return
   $('shortcutHint').textContent = !phone() || !device.paired

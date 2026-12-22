@@ -35,8 +35,8 @@ h1,h2,p{margin:0}
 h1{font-size:clamp(32px,3.15vw,46px);font-weight:750;line-height:1.18;letter-spacing:-.052em;text-wrap:balance}
 p{color:var(--muted);text-wrap:pretty}
 #detail{margin-top:12px;max-width:420px;font-size:17px;letter-spacing:-.018em;text-wrap:balance;overflow-wrap:anywhere}
-#detail button{display:inline;padding:0;height:auto;background:none;border:0;font:inherit;letter-spacing:inherit;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
-#detail button:hover{color:#ddd}
+#detail button,#pairingHelp{display:inline;padding:0;height:auto;background:none;border:0;font:inherit;letter-spacing:inherit;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+#detail button:hover,#pairingHelp:hover{color:#ddd}
 main:has(.steps:not([hidden])){
   padding-block:clamp(4px,calc(12dvh - 66px),26px);
   & #title{order:-1;max-width:14em;font-size:clamp(21px,6.85vw,36px);letter-spacing:-.041em}
@@ -112,7 +112,11 @@ body:not(.live):has(#messageForm:not([hidden])){padding-bottom:var(--bar);grid-t
 footer:has(#messageForm:not([hidden])){position:fixed;inset:auto 0 0;display:grid;grid-template-columns:1fr min(640px,calc(100% - 480px)) 1fr;gap:12px;height:var(--bar);min-height:0;padding-block:0 env(safe-area-inset-bottom);background:var(--ink);border-top:1px solid #ffffff24;cursor:auto}
 #viewerTools{display:flex;align-items:center;gap:8px;justify-self:end}
 #viewerTools:not(:has(button:not([hidden]))){display:none}
-#wakeOption{position:relative;justify-self:end}
+#wakeOption{position:relative;justify-self:end;display:flex;align-items:center;gap:10px}
+body:has(#wakeOption #help) header nav{min-height:42px}
+#wakeOption #help{width:44px;height:44px;padding:0}
+#wakeOption #help span,#wakeOption #help circle{display:none}
+#wakeOption #help svg{width:30px;height:30px}
 #keepAwake{height:44px;gap:12px;padding:0 14px 0 17px;white-space:nowrap}
 #keepAwake span{width:34px;height:20px;padding:3px;border-radius:20px;background:#55575b;transition:background .15s}
 #keepAwake span::before{content:"";display:block;width:14px;height:14px;border-radius:50%;background:white;transition:transform .15s}
