@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101112">
+  <title>Privacy &amp; contact · Skygaze</title>
+  <meta name="description" content="How Skygaze handles camera streams, audio, messages, pairing and anonymous usage counts.">
+  <link rel="canonical" href="https://skygaze.co/privacy">
+  <link rel="icon" href="/favicon.ico?v=gaze-3">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/privacy.css">
+</head>
+<body>
+  <main>
+    <a href="/" aria-label="Open Skygaze"><img class="brand" alt="Skygaze" src="/skygaze-eye.png" width="128" height="97"></a>
+    <h1>Privacy &amp; contact</h1>
+    <p class="date">Updated December 22, 2026</p>
+    <p class="lead">Skygaze sends your phone’s camera feed to a browser you pair. We don’t record the stream or keep a history of your messages.</p>
+    <h2>Who can see your stream?</h2>
+    <p>Only scan a code on a screen you trust. Anyone with access to the paired screen, including an assistant you allow to use your computer, can see or capture the feed. The microphone starts muted. The phone reads incoming messages aloud by default. Tap <strong>Read aloud</strong> on the phone to turn this off.</p>
+    <p>When both devices return, streaming can start automatically. Tap <strong>Stop</strong> to keep the camera off until you start it again. To revoke access, tap the status at the bottom of your phone or <strong>Paired</strong> on your computer and choose <strong>Unpair devices</strong>. You can do this on either device if you lose the other.</p>
+    <h2>How your data travels</h2>
+    <p>WebRTC encrypts video, audio and messages between the browsers. They try a direct connection first. When enabled, a Cloudflare relay can forward encrypted traffic if the direct connection fails. The relay can’t read the contents. A direct connection can reveal your network address to the other device.</p>
+    <p>Netlify serves the site. Cloudflare handles pairing and connection setup. These providers can process technical information such as IP addresses, browser details, request times and data usage to deliver and protect the service. Read the <a href="https://www.netlify.com/privacy/" rel="noreferrer">Netlify</a> and <a href="https://www.cloudflare.com/privacypolicy/" rel="noreferrer">Cloudflare</a> privacy notices.</p>
+    <h2>What stays on your devices</h2>
+    <p>Your browser stores a pairing key. The pairing service keeps a fingerprint of the phone key and your camera stop setting until you unpair. A paired iPhone browser may set a single-use cookie so the Home Screen app can connect. The transfer expires after seven days. Unpair before clearing site data so the other device loses access too.</p>
+    <p>Unsent drafts stay in the computer tab until you send them, unpair or end the tab session. Speech runs locally and your browser may cache the voice files. A frozen frame and the latest voice clip stay in memory during use.</p>
+    <h2>What we count</h2>
+    <p>We keep daily totals of connection attempts, streams that displayed video, relay use and relay credentials issued. Those totals contain no device identifiers, IP addresses or message content. We don’t use advertising trackers.</p>
+    <h2 id="contact">Contact Skygaze</h2>
+    <p>For help or a privacy request, send us a note. Netlify stores your email and message in our private inbox so we can respond. Please leave out QR codes, pairing links and sensitive details.</p>
+    <form name="skygaze-contact" method="post" action="/thanks" data-netlify="true" netlify-honeypot="website">
+      <label hidden>Leave empty<input name="website" tabindex="-1" autocomplete="off"></label>
+      <label>Your email<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+      <label>Message<textarea name="message" rows="4" maxlength="2000" required></textarea></label>
+      <button class="primary" type="submit">Send message</button>
+    </form>
+  </main>
+</body>
+</html>

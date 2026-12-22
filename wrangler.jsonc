@@ -1,0 +1,17 @@
+{
+  "name": "pocketview-cam",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-02-10",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": { "directory": "./public" },
+  "vars": { "RELAY_DAILY_LIMIT": "24" },
+  "d1_databases": [
+    { "binding": "COUNTS", "database_name": "skygaze-counts", "database_id": "bb9c3cc0-2a22-4656-bfe6-78d8a4cdc83b" }
+  ],
+  "ratelimits": [
+    { "name": "CONNECT_LIMIT", "namespace_id": "44371", "simple": { "limit": 60, "period": 60 } }
+  ],
+  "durable_objects": { "bindings": [{ "name": "PAIRS", "class_name": "Pair" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Pair"] }]
+}

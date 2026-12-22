@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101112">
+  <title>Skygaze</title>
+  <meta name="apple-mobile-web-app-title" content="Skygaze">
+  <meta name="description" content="Use your phone as a live camera for your computer. Scan a QR code to stream video, send instructions and hear them read aloud.">
+  <link rel="canonical" href="https://skygaze.co/">
+  <meta property="og:title" content="Skygaze · See through your phone’s camera">
+  <meta property="og:description" content="Stream your phone camera to your computer with a QR code. No account or install required.">
+  <meta property="og:url" content="https://skygaze.co/">
+  <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48 64x64" href="/favicon.ico?v=gaze-3" data-dark="/favicon-dark.ico?v=gaze-3">
+  <link rel="apple-touch-icon" sizes="192x192" href="/apple-touch-icon.png?v=gaze-2">
+  <link rel="preload" href="/manrope.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <video id="video" autoplay muted playsinline disablepictureinpicture></video>
+  <div id="inspection" hidden>
+    <canvas id="still" tabindex="0" aria-label="Frozen frame. Zoom with plus and minus, then drag or use the arrow keys to pan."></canvas>
+    <div id="zoomControls" role="group" aria-label="Frame zoom">
+      <button id="zoomOut" aria-label="Zoom out" title="Zoom out"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+      <button id="fit" aria-label="Reset zoom" title="Reset zoom" aria-live="polite">1×</button>
+      <button id="zoomIn" aria-label="Zoom in" title="Zoom in"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+    </div>
+  </div>
+  <audio id="speaker"></audio>
+  <audio id="reader" preload="none"></audio>
+  <header>
+    <img class="brand" src="/skygaze-eye.png" width="128" height="97" alt="Skygaze">
+    <nav>
+      <button id="readAloud" hidden aria-pressed="false" title="Read messages aloud">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M11 4 5 9H2v6h3l6 5Z"/><path d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg>
+        Read aloud
+      </button>
+      <button id="manage" hidden aria-label="Paired"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7L12 5m2 6a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7L12 19"/></svg><span>Paired</span></button>
+      <button id="help" aria-label="Help" aria-haspopup="dialog" aria-controls="info"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.3a2.7 2.7 0 1 1 4.3 2.2c-1 .7-1.6 1-1.6 2.3M12 17h.01"/></svg><span>Help</span></button>
+    </nav>
+  </header>
+  <aside id="phoneMessage" hidden aria-label="Message from computer">
+    <p id="messageText" role="status" aria-atomic="true" dir="auto"></p>
+    <button id="replayMessage" hidden aria-label="Replay message" title="Replay message">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5v6h6"/><path d="M3 11a9 9 0 1 1 2.5 7"/></svg>
+    </button>
+    <button id="dismissMessage" aria-label="Dismiss message">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg>
+    </button>
+  </aside>
+  <p id="speechNotice" role="status" hidden>Tap Read aloud to hear this message.</p>
+  <main>
+    <div id="visual" aria-hidden="true">
+      <div id="frame" hidden><i></i><i></i><i></i><i></i><div id="qr"></div></div>
+      <svg id="camera" viewBox="0 0 80 80" hidden><rect x="20" y="5" width="40" height="70" rx="9"/><path d="M35 13h10M36 67h8"/><circle cx="40" cy="39" r="9"/></svg>
+      <div id="loading"></div>
+    </div>
+    <h1 id="title">Connecting…</h1>
+    <p id="detail"></p>
+    <ol id="desktopSteps" class="steps" hidden>
+      <li>Open <b data-site>skygaze.co</b> on your phone</li>
+      <li>Scan the QR code to start streaming</li>
+    </ol>
+    <ol id="phoneSteps" class="steps" hidden>
+      <li>Open <b data-site>skygaze.co</b> on your PC</li>
+      <li>Scan the QR to start streaming</li>
+    </ol>
+    <template id="scanIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V5q0-2 2-2h3m8 0h3q2 0 2 2v3m0 8v3q0 2-2 2h-3m-8 0H5q-2 0-2-2v-3M3 12h18"/></svg></template>
+    <button id="action" class="primary" hidden></button>
+    <button id="addHome" aria-haspopup="dialog" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M7.5 12h9M12 7.5v9"/></svg>
+      <span class="homeFull">Add this website to your Home Screen</span>
+      <span class="homeShort">Add to Home Screen</span>
+    </button>
+    <button id="alternate" class="text" hidden></button>
+  </main>
+  <footer>
+    <div id="status" role="status"><i></i><span id="label">Connecting</span><span id="frozenLabel">Frozen</span></div>
+    <a class="privacyLink" href="/privacy" target="_blank" rel="noopener noreferrer">Privacy &amp; contact</a>
+    <div id="controls" hidden>
+      <button id="flip" aria-label="Flip camera" title="Flip camera"><svg viewBox="0 0 24 24"><path d="M2 10a10 10 0 0 1 17-5l2 3m0-6v6h-6m7 6a10 10 0 0 1-17 5l-2-3m0 6v-6h6"/></svg><span>Flip</span></button>
+      <button id="mic" hidden title="Unmute microphone">
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <path class="micOff" d="m2 2 20 20M9 5V4a3 3 0 0 1 6 0v7m-6-2v2a3 3 0 0 0 4.5 2.6M19 10v1a7 7 0 0 1-.7 3M5 10v1a7 7 0 0 0 11.9 5"/>
+          <path class="micOn" d="M9 4a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0ZM5 10v1a7 7 0 0 0 14 0v-1"/>
+          <path d="M12 18v4m-4 0h8"/>
+        </svg><span>Unmute</span>
+      </button>
+      <button id="stop"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></svg>Stop</button>
+      <p id="micNotice" role="status" hidden></p>
+    </div>
+    <form id="messageForm" aria-label="Send a message to your phone" hidden autocomplete="off">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 15a3 3 0 0 1-3 3H9l-6 4V6a3 3 0 0 1 3-3h11a3 3 0 0 1 3 3Z"/></svg>
+      <textarea id="messageInput" rows="1" aria-label="Message phone" title="Enter to send · Shift+Enter for a new line" placeholder="Message your phone…" maxlength="240" enterkeyhint="send" dir="auto"></textarea>
+      <output id="messageReceipt" aria-label="Last message" aria-live="polite"></output>
+      <button id="sendMessage" type="submit" aria-label="Send" disabled>
+        <span>Send</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg>
+      </button>
+    </form>
+    <div id="viewerTools">
+    <button id="freeze" hidden aria-label="Freeze frame" title="Freeze frame">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 3H4v4m12-4h4v4M4 17v4h4m12-4v4h-4"/><path class="pause" d="M10 8v8m4-8v8" stroke-width="2.6"/><path class="play" d="m10 8 6 4-6 4Z" fill="currentColor"/></svg>
+      <span>Freeze</span>
+    </button>
+    <button id="sound" hidden aria-label="Play sound" title="Play sound">
+      <svg aria-hidden="true" viewBox="0 0 24 24">
+        <path d="M11 4 5 9H2v6h3l6 5Z"/>
+        <path class="soundOn" d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>
+        <path class="soundOff" d="m16 9 6 6m0-6-6 6"/>
+      </svg><span>Play sound</span>
+    </button>
+    <button id="full" hidden aria-label="Full screen" title="Full screen">
+      <svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>
+    </button>
+    </div>
+  </footer>
+  <dialog id="info" aria-labelledby="heading">
+    <button id="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+    <h2 id="heading">How it works</h2>
+    <section id="shortcut" hidden>
+      <ol id="appleSteps" hidden>
+        <li>Tap <b>Share</b> <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 15V2m-4 4 4-4 4 4M7 9H4v12h16V9h-3"/></svg> in your browser.</li>
+        <li>Tap <b>Add to Home Screen</b>. If it’s hidden, tap <b>More</b> in the bottom row.</li>
+      </ol>
+      <ol id="androidSteps" hidden>
+        <li>Tap <b>⋮</b> next to the address bar.</li>
+        <li>Choose <b>Add to Home screen</b> or <b>Install and create shortcut</b>.</li>
+        <li>Choose <b>Create shortcut</b> if shown, then tap <b>Add</b>.</li>
+      </ol>
+      <p id="shortcutHint">Use the same browser you paired with to keep your computer connected.</p>
+    </section>
+    <div id="helpTabs" role="tablist" aria-label="Help for" hidden>
+      <button role="tab" id="usersTab" aria-controls="guide" aria-selected="true">Users</button>
+      <button role="tab" id="agentsTab" aria-controls="agentGuide" aria-selected="false" tabindex="-1">Agents</button>
+    </div>
+    <section id="guide" class="helpPanel" tabindex="0">
+      <ol>
+        <li>Open <b data-site>skygaze.co</b> on your computer and phone.</li>
+        <li>On your phone, tap <b>Scan QR code</b>, allow camera access and scan the code on your computer.</li>
+        <li>Keep this page open on your phone. Tap <b>Stop</b> to end the feed.</li>
+      </ol>
+      <h3>Reconnect</h3>
+      <p>Reopen this site in the same browsers or paired Home Screen app. After you tap <b>Stop</b>, the camera stays off until you tap <b>Start camera</b>.</p>
+      <h3>Send a message</h3>
+      <p>On your computer, press <b>Enter</b> to send or <b>Shift+Enter</b> for a new line. You can draft while disconnected and send when live.</p>
+      <p>Your phone reads messages aloud by default. The first may take a few seconds. Tap <b>Read aloud</b> to toggle speech or the replay arrow to listen again.</p>
+      <h3>Talk back</h3>
+      <p>Tap <b>Unmute</b> on your phone and allow microphone access. Click <b>Play sound</b> on your computer if prompted.</p>
+      <h3>Look closer</h3>
+      <p>Click <b>Freeze</b>, zoom in and drag to pan. Click <b>Resume</b> for live video.</p>
+      <p>Skygaze encrypts your stream and doesn’t record it. <a class="privacyLink" href="/privacy" target="_blank" rel="noopener noreferrer">Privacy &amp; contact</a></p>
+    </section>
+    <section id="agentGuide" class="helpPanel" role="tabpanel" aria-labelledby="agentsTab" tabindex="0" hidden>
+      <h3>Pair the phone</h3>
+      <p>Ask the user to open <b data-site>skygaze.co</b> on their phone. If unpaired, have them tap <b>Scan QR code</b>, allow camera access and scan the desktop code. Once you see <b>Paired</b> and <b>Live</b>, ask them to aim at the subject.</p>
+      <h3>Check audio before they walk away</h3>
+      <p>Have them tap <b>Unmute</b> and allow mic access. Click <b>Play sound</b> if shown. Ask them to say a phrase, then repeat it back. If you can’t hear them, agree on a visible signal like a thumbs-up.</p>
+      <h3>Send one instruction at a time</h3>
+      <p>Type in <b>Message your phone…</b> and press <b>Enter</b> to send. <b>Shift+Enter</b> adds a line. The phone reads messages aloud by default. The first may take a few seconds.</p>
+      <p><b>Sent</b> means submitted, <b>Delivered</b> means displayed, and <b>Read aloud</b> means playback finished. Wait for the user to confirm they heard it.</p>
+      <h3>Inspect a detail</h3>
+      <p><b>Freeze</b> holds the current frame. Zoom with <b>−</b> and <b>+</b>, then drag to pan. Click <b>Resume</b> before checking for movement.</p>
+      <h3>Reconnect</h3>
+      <p>If the camera stops, ask them to tap <b>Start camera</b>. If disconnected, wait or click <b>Retry now</b>. Drafts stay in this tab through stops, reconnects and reloads. Press <b>Send</b> once <b>Live</b> returns.</p>
+    </section>
+    <section id="pairing" hidden>
+      <p id="pairedDetails"></p>
+      <p>Unpairing stops the feed and removes the link on both devices. You’ll need to scan again.</p>
+      <button class="danger" id="forget">Unpair devices</button>
+      <p id="forgetError" role="alert" hidden></p>
+    </section>
+  </dialog>
+</body>
+</html>
