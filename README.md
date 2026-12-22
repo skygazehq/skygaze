@@ -1,7 +1,7 @@
 # Skygaze
 
 [Open Skygaze](https://skygaze.co/).
-The shortcut [ok.new](https://ok.new/) redirects to Skygaze. Existing users need to scan once on the new domain. Add a new Home Screen shortcut from the paired browser to launch Skygaze directly.
+Add a new Home Screen shortcut from the paired browser to launch Skygaze directly.
 
 1. Open [skygaze.co](https://skygaze.co/) on your computer and phone. Tap **Scan QR code** on your phone and allow camera access.
 2. Point your phone at the computer’s code. Streaming starts automatically after pairing. Keep the phone page in the foreground. If you use the phone’s separate camera app, open the link and tap **Start camera**.
