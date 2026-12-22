@@ -3,14 +3,14 @@ main{display:block;max-width:660px;margin:auto;padding:clamp(32px,7vw,76px) 24px
 .brand{display:block;width:42px;margin-bottom:36px}
 h1{font-size:clamp(32px,6vw,46px)}
 .date{font-size:14px;margin-top:6px;color:var(--muted)}
-.lead{font-size:clamp(19px,3vw,22px);line-height:1.45;color:white;margin-top:30px;letter-spacing:-.018em}
+.lead{font-size:clamp(19px,3vw,22px);line-height:1.45;color:var(--accent);margin-top:30px;letter-spacing:-.018em}
 h2{margin-top:36px;font-weight:750;font-size:22px;letter-spacing:-.03em}
-p{margin-top:12px;color:#c1c4c7;line-height:1.65}
-strong,a{color:white}
+p{margin-top:12px;color:var(--placeholder);line-height:1.65}
+strong,a{color:var(--accent)}
 a{text-underline-offset:3px;overflow-wrap:anywhere}
-a:focus-visible{outline:2px solid white;outline-offset:5px}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:5px}
 label{display:block;margin-top:20px;font-size:15px}
-input,textarea{display:block;margin-top:7px;width:100%;border-radius:14px;border:1px solid #ffffff38;padding:12px 14px;font:inherit;font-size:16px;background:#141516;color:white}
-input:focus,textarea:focus{outline:1px solid white}
+input,textarea{display:block;margin-top:7px;width:100%;border-radius:14px;border:1px solid var(--line);padding:12px 14px;font:inherit;font-size:16px;background:var(--field);color:var(--accent)}
+input:focus,textarea:focus{outline:1px solid var(--accent)}
 textarea{resize:vertical}
 button.primary{margin-top:20px}

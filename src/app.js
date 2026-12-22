@@ -23,8 +23,6 @@ const storageKey = 'pocketview.v1'
 const address = location.host
 const signalAddress = webOrigins.has(location.origin) ? signalHost : address
 const openOn = 'Open ' + address
-const pairingTitle = 'let your computer see through your phone'
-const pairingSubtitle = 'no install required'
 const mobile = /Android.+Mobile|iPhone|iPod|Windows Phone/i.test(navigator.userAgent)
 const apple = /iPhone|iPod/i.test(navigator.userAgent)
 const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches
@@ -80,8 +78,14 @@ function view(title, detail, button, callback, visual = 'camera') {
   }
   document.body.classList.remove('live', 'idle')
   const showCode = visual === 'frame' && device?.role === 'screen'
-  if (showCode && $('desktopSteps').hidden) document.querySelector('footer').append($('help'))
-  if (!showCode && !$('desktopSteps').hidden) $('manage').after($('help'))
+  if (showCode !== document.body.classList.contains('landing')) {
+    document.body.classList.toggle('landing', showCode)
+    const label = showCode ? 'How it works' : 'Help'
+    $('help').setAttribute('aria-label', label)
+    $('help').querySelector('span').textContent = label
+    if (showCode) document.querySelector('footer').append($('help'))
+    else $('manage').after($('help'))
+  }
   $('desktopSteps').hidden = !showCode
   phoneLayout()
   $('title').textContent = title
@@ -380,9 +384,14 @@ async function receive(msg) {
       }
       break
     case 'invite':
-      $('qr').innerHTML = await QRCode.toString(location.origin + '/#' + device.id + '.' + msg.code, { type: 'svg', margin: 4 })
+      $('qr').innerHTML = await QRCode.toString(location.origin + '/#' + device.id + '.' + msg.code, {
+        type: 'svg', margin: 4, color: { dark: '#15181f' }
+      })
       status('Waiting for phone')
-      view(pairingTitle, pairingSubtitle, null, null, 'frame')
+      view('Let your computer see through your phone', 'No install required', null, null, 'frame')
+      const free = document.createElement('small')
+      free.textContent = ' & free'
+      $('detail').append(free)
       clearTimeout(renew)
       renew = setTimeout(() => send('renew'), msg.lifetime - 10000)
       break
@@ -516,7 +525,7 @@ async function newScreen() {
 function phoneHome() {
   releaseCamera()
   status('Not paired')
-  view(pairingTitle, pairingSubtitle, 'Scan QR code', scanCamera)
+  view('let your computer see through your phone', 'no install required', 'Scan QR code', scanCamera)
   $('phoneSteps').hidden = false
   if ($('scanIcon')) $('action').prepend($('scanIcon').content.cloneNode(true))
   showShortcut()

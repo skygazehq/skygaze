@@ -51,10 +51,13 @@ async function page(browser, options, label) {
   return p
 }
 async function checkPairingIntro(p, next) {
-  const heading = p.getByRole('heading', { name:'let your computer see through your phone', exact:true })
-  const subtitle = p.getByText('no install required', { exact:true })
+  const desktop = next === '#frame'
+  const title = desktop ? 'Let your computer see through your phone' : 'let your computer see through your phone'
+  const heading = p.getByRole('heading', { name:title, exact:true })
+  const subtitle = p.locator('#detail')
   await heading.waitFor()
   await subtitle.waitFor()
+  assert.match(await subtitle.innerText(), desktop ? /^No install required(\s*& free)?$/ : /^no install required$/)
   const [h, s, content] = await Promise.all([heading, subtitle, p.locator(next)].map(el => el.boundingBox()))
   assert(h.y + h.height <= s.y && s.y + s.height < content.y)
 }
@@ -63,16 +66,19 @@ async function scan(p) {
   await p.locator('#desktopSteps').waitFor()
   assert(await p.locator('#keepAwake').isHidden())
   await checkPairingIntro(p, '#frame')
-  const [privacy, status, help] = await Promise.all(['.privacyLink', '#status', '#help'].map(sel =>
+  await p.locator('#landingEye').evaluate(img => img.decode())
+  const [privacy, github, help] = await Promise.all(['.privacyLink', '#github', '#help'].map(sel =>
     p.locator('footer ' + sel).boundingBox()))
   assert.equal(await p.locator('#label').textContent(), 'Waiting for phone')
-  assert(Math.abs(status.x + status.width/2 - p.viewportSize().width/2) < 1)
-  assert(privacy && privacy.x + privacy.width < status.x)
-  assert(help && help.x > status.x + status.width)
-  assert(Math.abs(help.y + help.height/2 - status.y - status.height/2) < 1)
-  assert(await p.locator('#help span').isHidden())
-  assert.equal(await p.locator('p#desktopSteps').innerText(), 'Scan the QR code to start streaming')
-  assert((await p.locator('#qr').boundingBox()).width <= 240)
+  assert.equal(await p.locator('footer .privacyLink').getAttribute('href'), '/privacy')
+  assert.equal(await p.locator('#github').getAttribute('href'), 'https://github.com/skygazehq')
+  assert(Math.abs(github.x + github.width/2 - p.viewportSize().width/2) < 1)
+  assert(privacy && privacy.x + privacy.width < github.x)
+  assert(help && help.x > github.x + github.width)
+  assert(Math.abs(help.y + help.height/2 - github.y - github.height/2) < 1)
+  assert.equal(await p.locator('#help').innerText(), 'How it works')
+  assert.equal(await p.locator('p#desktopSteps').innerText(), 'Scan the code to start streaming')
+  assert((await p.locator('#qr').boundingBox()).width <= 200)
   const im = PNG.sync.read(await p.locator('#qr').screenshot())
   const qr = jsQR(new Uint8ClampedArray(im.data), im.width, im.height)
   assert(qr && qr.data.startsWith(url + '#'), 'QR must be readable and contain the right host')
@@ -101,7 +107,7 @@ async function live(label) {
 }
 async function visible(p, text) { await p.getByRole('heading', {name:text,exact:true}).waitFor() }
 async function testDesktopHelp() {
-  const help = viewer.getByRole('button', {name:'Help', exact:true})
+  const help = viewer.getByRole('button', {name:/^(Help|How it works)$/})
   const dialog = viewer.getByRole('dialog', {name:'Help'})
   const tab = name => dialog.getByRole('tab', {name, selected:true})
   await help.click()
@@ -255,7 +261,13 @@ async function testMessages() {
   await field.pressSequentially('to the white pipe.')
   assert.equal(await field.inputValue(), first)
   assert(await overlay.isHidden() && await send.isEnabled())
-  assert(await field.evaluate(e => e === document.activeElement && getComputedStyle(e.form).borderColor === 'rgb(255, 255, 255)'))
+  for (const colorScheme of ['dark', 'light']) {
+    await viewer.emulateMedia({ colorScheme })
+    assert(await field.evaluate(e => e === document.activeElement))
+    assert.equal(await field.evaluate(e => getComputedStyle(e.form).borderColor),
+      colorScheme === 'dark' ? 'rgb(255, 255, 255)' : 'rgb(20, 21, 23)')
+    assert.equal(await field.inputValue(), first)
+  }
   const firstSent = await phone.evaluate(() => Date.now())
   await field.press('Enter')
   await delivered.waitFor()
@@ -687,6 +699,14 @@ try {
   await viewer.goto(url)
   await brand(viewer)
   const invitation = await scan(viewer)
+  for (const colorScheme of ['dark', 'light']) {
+    await viewer.emulateMedia({ colorScheme })
+    const dark = colorScheme === 'dark'
+    assert.equal(await viewer.locator('html').evaluate(el => getComputedStyle(el).backgroundColor),
+      dark ? 'rgb(22, 23, 25)' : 'rgb(255, 255, 255)')
+    assert.equal(await viewer.locator('#detail small').isVisible(), dark)
+    assert.equal(await scan(viewer) === invitation, true, 'Switching themes must preserve the pairing code')
+  }
   if (forceRelay) {
     phone = await page(mobile,phoneOptions,'phone')
     await phone.goto(invitation)
