@@ -40,6 +40,7 @@ const frames = frameControls(video)
 const link = videoLink({ send, display, connected, failed, audio, messages, frames })
 
 function status(text, kind = 'waiting') {
+  $('status').hidden = !text
   $('label').textContent = text
   $('status').dataset.kind = kind
 }
@@ -54,17 +55,10 @@ function phoneLayout() {
   const handset = mobile && device?.role !== 'screen'
   const indicator = $('status')
   const manage = $('manage')
-  if (document.body.classList.contains('handset') !== handset) {
-    document.body.classList.toggle('handset', handset)
-    if (handset) indicator.before($('help'))
-    else manage.after($('help'))
-  }
+  document.body.classList.toggle('handset', handset)
   // A paired phone keeps this role until unpairing reloads the page.
   // Use the status itself as the pairing button, including during a stream.
   if (handset && device?.paired && !indicator.contains(manage)) {
-    manage.removeAttribute('aria-label')
-    manage.setAttribute('aria-haspopup', 'dialog')
-    manage.title = 'Manage pairing'
     manage.replaceChildren(indicator.querySelector('i'), $('label'))
     indicator.prepend(manage)
   }
@@ -78,14 +72,7 @@ function view(title, detail, button, callback, visual = 'camera') {
   }
   document.body.classList.remove('live', 'idle')
   const showCode = visual === 'frame' && device?.role === 'screen'
-  if (showCode !== document.body.classList.contains('landing')) {
-    document.body.classList.toggle('landing', showCode)
-    const label = showCode ? 'How it works' : 'Help'
-    $('help').setAttribute('aria-label', label)
-    $('help').querySelector('span').textContent = label
-    if (showCode) document.querySelector('footer').append($('help'))
-    else $('manage').after($('help'))
-  }
+  document.body.classList.toggle('landing', showCode)
   $('desktopSteps').hidden = !showCode
   phoneLayout()
   $('title').textContent = title
@@ -133,21 +120,14 @@ function renderWake(note) {
 function showWakeOption(stopped = false) {
   if (mobile || device.role !== 'screen' || !device.paired) return
   $('wakeOption').hidden = false
-  if (stopped) {
-    $('manage').hidden = true
-    $('pairingHelp').hidden = false
-    $('wakeOption').append($('help'))
-  }
+  $('pairingHelp').hidden = !stopped
   renderWake()
   keepAwake()
 }
 
 function hideWakeOption() {
   $('wakeOption').hidden = true
-  if ($('wakeOption').contains($('help'))) {
-    $('manage').after($('help'))
-    $('pairingHelp').hidden = true
-  }
+  $('pairingHelp').hidden = true
 }
 
 function setWakePreference(enabled, note) {
@@ -300,7 +280,7 @@ function waiting() {
     view('Computer paired', openOn + ' on your computer to start streaming.')
     showShortcut()
   } else {
-    status('Waiting for phone')
+    status('')
     view('Phone paired', 'Open the website on your phone to start streaming or ')
     const replace = document.createElement('button')
     replace.textContent = 'connect a new phone'
@@ -387,7 +367,7 @@ async function receive(msg) {
       $('qr').innerHTML = await QRCode.toString(location.origin + '/#' + device.id + '.' + msg.code, {
         type: 'svg', margin: 4, color: { dark: '#15181f' }
       })
-      status('Waiting for phone')
+      status('')
       view('Let your computer see through your phone', 'No install required & Free', null, null, 'frame')
       clearTimeout(renew)
       renew = setTimeout(() => send('renew'), msg.lifetime - 10000)
