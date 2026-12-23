@@ -349,9 +349,9 @@ body:not(.handset,.landing) #detail{font-size:14px}
     display:block;order:-2;width:calc(80 * var(--unit));height:auto;margin-bottom:calc(16 * var(--unit));
     filter:drop-shadow(0 0 1px #568cff85) drop-shadow(0 5px 12px #5d8bff66);
   }
-  & #title{order:-1;font-size:min(28px,24.5 * var(--unit));font-weight:750;line-height:1.18;letter-spacing:-.038em;max-width:11.3em}
+  & #title{order:-1;font-size:min(28px,24.5 * var(--unit));font-weight:750;line-height:1.18;letter-spacing:-.038em;max-width:16em}
   & #detail,& #desktopSteps{font-size:min(14px,12 * var(--unit));line-height:1.4;font-weight:400;letter-spacing:-.008em}
-  & #detail{order:-1;color:var(--caption);letter-spacing:.008em;margin:calc(5 * var(--unit)) 0 calc(23 * var(--unit))}
+  & #detail{order:-1;color:var(--caption);letter-spacing:.008em;max-width:20em;text-wrap:wrap;margin:calc(5 * var(--unit)) 0 calc(23 * var(--unit))}
 }
 .landing{
   --edge:clamp(16px,4vw,72px);
@@ -400,6 +400,7 @@ body:not(.handset,.landing) #detail{font-size:14px}
   }
 }
 @media(max-height:400px) and (min-width:470px){
+  .scanHome #alternate{margin-top:0}
   .landing main{
     display:grid;grid-template-columns:auto auto;justify-content:center;justify-items:center;gap:0 6vw;
     & #landingEye,& #title,& #detail{grid-column:1}

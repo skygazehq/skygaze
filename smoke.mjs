@@ -51,11 +51,11 @@ async function page(browser, options, label) {
   return p
 }
 async function checkPairingIntro(p, next) {
-  const heading = p.getByRole('heading', { name:'Let your computer see through your phone', exact:true })
+  const heading = p.getByRole('heading', { name:'Let your computer and Skydive see through your phone’s camera.', exact:true })
   const subtitle = p.locator('#detail')
   await heading.waitFor()
   await subtitle.waitFor()
-  assert.equal(await subtitle.innerText(), 'No install required & Free')
+  assert.equal(await subtitle.innerText(), 'Stream live video to your browser for free. No app or account required.')
   assert(await p.locator('header .brand').isHidden())
   const eye = p.locator('#landingEye')
   await eye.evaluate(img => img.decode())
