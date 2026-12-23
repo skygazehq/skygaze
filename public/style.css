@@ -159,7 +159,7 @@ footer:has(#messageForm:not([hidden])){position:fixed;inset:auto 0 0;display:gri
 #messageInput::placeholder{color:var(--placeholder);opacity:1}
 #messageReceipt{color:var(--accent);font-size:13px;font-weight:650;white-space:nowrap}
 #messageReceipt:empty{display:none}
-#sendMessage{height:44px;color:var(--ink);background:var(--accent);gap:5px;font-size:15px;font-weight:750}
+#sendMessage{width:44px;height:44px;padding:0;color:var(--ink);background:var(--accent)}
 #sendMessage:disabled{background:var(--disabled);color:var(--placeholder);border-color:transparent;cursor:default}
 #sendMessage svg{width:18px;stroke-width:2.3}
 #freeze{height:48px;font-size:15px}
@@ -185,8 +185,7 @@ footer:has(#messageForm:not([hidden])){position:fixed;inset:auto 0 0;display:gri
  footer:has(#messageForm:not([hidden])){grid-template-columns:auto minmax(0,1fr) auto;padding-inline:16px}
  #freeze span{display:none}
  #freeze{width:48px;padding:0}
- #messageForm>svg,#sendMessage span{display:none}
- #sendMessage{width:44px;padding:0}
+ #messageForm>svg{display:none}
 }
 @media(max-width:759px){
  body:has(#messageForm:not([hidden])){--bar:calc(144px + env(safe-area-inset-bottom))}

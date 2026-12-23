@@ -248,7 +248,7 @@ function pausedView() {
     showShortcut()
     return
   }
-  status('Camera off')
+  status(phone() ? 'Camera off' : '')
   if (conflictingPair) {
     view('Already paired', 'Unpair this phone first, then scan the code on your new computer.', 'Manage pairing', () => showInfo('pairing'))
   } else if (phone()) {
