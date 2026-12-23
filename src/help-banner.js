@@ -1,8 +1,9 @@
 // Preserve the artwork's original coordinates, isolating its SVG and styles
 // from the app's icon rules. Only mount it on the first visit to Help.
+const qrPath = 'M0 0h7v1h-7zM9 0h1v1h-1zM14 0h1v1h-1zM18 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM11 1h1v1h-1zM13 1h2v1h-2zM16 1h1v1h-1zM18 1h1v1h-1zM24 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM9 2h1v1h-1zM12 2h2v1h-2zM16 2h1v1h-1zM18 2h1v1h-1zM20 2h3v1h-3zM24 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h2v1h-2zM12 3h1v1h-1zM18 3h1v1h-1zM20 3h3v1h-3zM24 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM11 4h4v1h-4zM18 4h1v1h-1zM20 4h3v1h-3zM24 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h2v1h-2zM11 5h2v1h-2zM18 5h1v1h-1zM24 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h7v1h-7zM8 7h1v1h-1zM10 7h2v1h-2zM15 7h2v1h-2zM1 8h2v1h-2zM6 8h1v1h-1zM13 8h2v1h-2zM16 8h1v1h-1zM18 8h2v1h-2zM21 8h1v1h-1zM0 9h1v1h-1zM2 9h1v1h-1zM4 9h1v1h-1zM7 9h2v1h-2zM10 9h1v1h-1zM12 9h2v1h-2zM15 9h1v1h-1zM18 9h2v1h-2zM21 9h1v1h-1zM23 9h2v1h-2zM3 10h5v1h-5zM9 10h1v1h-1zM12 10h1v1h-1zM15 10h1v1h-1zM17 10h1v1h-1zM21 10h2v1h-2zM24 10h1v1h-1zM0 11h4v1h-4zM7 11h1v1h-1zM9 11h1v1h-1zM11 11h1v1h-1zM13 11h1v1h-1zM16 11h3v1h-3zM21 11h1v1h-1zM0 12h1v1h-1zM5 12h2v1h-2zM8 12h1v1h-1zM10 12h1v1h-1zM13 12h1v1h-1zM15 12h2v1h-2zM18 12h1v1h-1zM24 12h1v1h-1zM5 13h1v1h-1zM9 13h2v1h-2zM12 13h1v1h-1zM15 13h5v1h-5zM23 13h2v1h-2zM0 14h9v1h-9zM10 14h2v1h-2zM15 14h3v1h-3zM21 14h2v1h-2zM24 14h1v1h-1zM2 15h1v1h-1zM7 15h4v1h-4zM12 15h1v1h-1zM14 15h2v1h-2zM17 15h1v1h-1zM19 15h3v1h-3zM0 16h3v1h-3zM6 16h1v1h-1zM8 16h1v1h-1zM12 16h1v1h-1zM16 16h5v1h-5zM23 16h1v1h-1zM8 17h1v1h-1zM10 17h7v1h-7zM20 17h1v1h-1zM24 17h1v1h-1zM0 18h7v1h-7zM9 18h2v1h-2zM14 18h1v1h-1zM16 18h1v1h-1zM18 18h1v1h-1zM20 18h1v1h-1zM24 18h1v1h-1zM0 19h1v1h-1zM6 19h1v1h-1zM10 19h2v1h-2zM14 19h3v1h-3zM20 19h1v1h-1zM24 19h1v1h-1zM0 20h1v1h-1zM2 20h3v1h-3zM6 20h1v1h-1zM9 20h1v1h-1zM14 20h7v1h-7zM23 20h2v1h-2zM0 21h1v1h-1zM2 21h3v1h-3zM6 21h1v1h-1zM11 21h1v1h-1zM14 21h2v1h-2zM17 21h1v1h-1zM20 21h1v1h-1zM22 21h2v1h-2zM0 22h1v1h-1zM2 22h3v1h-3zM6 22h1v1h-1zM8 22h1v1h-1zM10 22h1v1h-1zM12 22h6v1h-6zM19 22h3v1h-3zM23 22h2v1h-2zM0 23h1v1h-1zM6 23h1v1h-1zM8 23h1v1h-1zM11 23h1v1h-1zM16 23h2v1h-2zM19 23h2v1h-2zM0 24h7v1h-7zM11 24h1v1h-1zM13 24h1v1h-1zM16 24h1v1h-1zM21 24h1v1h-1zM24 24h1v1h-1z'
 const artwork = `
 <link rel="stylesheet" href="/help-banner.css">
-<div hidden role="img" aria-label="A phone films a desk. The arrow from the Skygaze eye carries the live picture from the phone to a laptop. The laptop's cursor types I can see the green paper on your desk, and it appears on the phone. Then the laptop's own cursor spots each object and checks it off in a note." class="scene">
+<div hidden role="img" aria-label="A laptop shows the Skygaze page with a QR code. A phone scans it and the two connect. The phone then films a desk. The arrow from the Skygaze eye carries the live picture from the phone to a laptop. The laptop's cursor types I can see the green paper on your desk, and it appears on the phone. Then the laptop's own cursor spots each object and checks it off in a note." class="scene">
 
 <div data-k="glow" class="glow"><div data-k="halo" class="halo"></div></div>
 <div data-k="pho" class="phone">
@@ -16,6 +17,12 @@ const artwork = `
 <g transform="translate(262 205) rotate(50)"><rect x="4" y="-4" width="116" height="16" rx="7" opacity=".25"></rect><rect x="40" y="-7" width="70" height="14" fill="#c9cdd2"></rect><path d="M54 0H94" stroke="#2a2a2c" stroke-width="5"></path><rect y="-8" width="46" height="16" rx="5" fill="#1b1b1d"></rect><rect x="104" y="-6" width="15" height="12" rx="4" fill="#1b1b1d"></rect></g>
 <g transform="translate(290 178) rotate(55)"><rect x="3" y="-1" width="132" height="9" opacity=".25"></rect><rect y="-5" width="12" height="10" rx="3" fill="#e6a39b"></rect><rect x="9" y="-5" width="12" height="10" fill="#c3c7cc"></rect><rect x="21" y="-5" width="100" height="10" fill="#eda42f"></rect><rect x="21" y="1.500" width="100" height="3.500" fill="#c97f18"></rect><path d="M121-5L141 0L121 5Z" fill="#efd3a8"></path><path d="M135-1.500L141 0L135 1.500Z" fill="#333333"></path></g>
 </g></svg>
+<svg data-k="scan" aria-hidden="true" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" class="scan">
+<g data-k="cam3"><path d="M-900-500H1300V900H-900Z" fill="#d3d0cc"></path><path d="M-900 330H1300V900H-900Z" fill="#8a6a50"></path><rect x="-8" y="-60" width="900" height="560" rx="26" fill="#08090a"></rect><rect x="8" y="-44" width="868" height="528" rx="14" class="scan-desk"></rect>
+<rect x="44" y="4" width="512" height="382" rx="18" class="scan-window" stroke-width="1.5"></rect><path d="M44 44V22A18 18 0 0 1 62 4H538A18 18 0 0 1 556 22V44Z" class="scan-bar"></path><circle cx="68" cy="24" r="7" fill="#ed6a5e"></circle><circle cx="93" cy="24" r="7" fill="#f4bf4f"></circle><circle cx="118" cy="24" r="7" fill="#61c554"></circle>
+<g transform="translate(256 62) scale(.172)"><path d="M0 193C49.6 78 145.7 0 256 0S462.4 78 512 193C462.4 308 366.3 386 256 386S49.6 308 0 193Z" fill="#ffffff" class="edge" stroke-width="5"></path><circle cx="256" cy="193" r="147" fill="#6fa9f9"></circle><path transform="scale(.5)" d="M439 239L665 331A56 56 0 0 1 664 436L614 455A56 56 0 0 0 582 488L562 539A56 56 0 0 1 458 537L366 312A56 56 0 0 1 439 239Z" fill="#292929"></path></g><rect x="205" y="146" width="190" height="190" rx="20" fill="#ffffff" class="scan-border" stroke-width="1.5"></rect><g transform="translate(222 163) scale(6.2400)" shape-rendering="crispEdges"><path fill="#14181f" d="${qrPath}"></path></g>
+<g data-k="brk" fill="none" stroke="#2f86ff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M193 172V152A18 18 0 0 1 211 134H231M369 134H389A18 18 0 0 1 407 152V172M407 310V330A18 18 0 0 1 389 348H369M231 348H211A18 18 0 0 1 193 330V310"></path></g></g></svg>
+<div data-k="flash" class="flash"></div>
 </div>
 <div data-k="ban" class="phone-message">I can see the green paper on your desk</div>
 <div class="camera"></div>
@@ -28,6 +35,12 @@ const artwork = `
 <div class="base"></div>
 <div class="groove"></div>
 <div data-k="a0" class="start-point"></div>
+<div data-k="page" class="window pair-page">
+<div class="titlebar"><span class="red"></span><span class="amber"></span><span class="green"></span></div>
+<div data-k="pe" class="eye-point"></div>
+<div data-k="qr" class="qr"><svg aria-hidden="true" viewBox="0 0 25 25" shape-rendering="crispEdges" class="qr-code"><path fill="#14181f" d="${qrPath}"></path></svg></div>
+<svg data-k="spin" aria-hidden="true" viewBox="-12 -12 24 24" class="spinner"><g fill="none" stroke-width="2.4" stroke-linecap="round" class="spokes"><path d="M0-5.500V-9.500" transform="rotate(0)" opacity="0.20"></path><path d="M0-5.500V-9.500" transform="rotate(45)" opacity="0.31"></path><path d="M0-5.500V-9.500" transform="rotate(90)" opacity="0.43"></path><path d="M0-5.500V-9.500" transform="rotate(135)" opacity="0.54"></path><path d="M0-5.500V-9.500" transform="rotate(180)" opacity="0.66"></path><path d="M0-5.500V-9.500" transform="rotate(225)" opacity="0.77"></path><path d="M0-5.500V-9.500" transform="rotate(270)" opacity="0.89"></path><path d="M0-5.500V-9.500" transform="rotate(315)" opacity="1.00"></path></g></svg>
+</div>
 <div data-k="win" class="window">
 <div class="titlebar"><span class="red"></span><span class="amber"></span><span class="green"></span></div>
 <svg aria-hidden="true" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" class="desktop-feed">
@@ -88,10 +101,10 @@ export function playHelpBanner(host) {
   const resize = new ResizeObserver(fit)
   function play() {
     cancelAnimationFrame(raf)
-    if (reduced.matches) return draw(14.9)
+    if (reduced.matches) return draw(16.05)
     const start = performance.now()
     function tick(now) {
-      draw(((now - start) / 1000) % 18)
+      draw(((now - start) / 1000) % 19.2)
       raf = requestAnimationFrame(tick)
     }
     draw(0)
@@ -120,21 +133,26 @@ function makeRenderer(el) {
   const k = Object.fromEntries([...el.querySelectorAll('[data-k]')].map(n => [n.dataset.k, n]))
   let cw
   // two pauses in the main clock: the grab (2.3 s to 3.5 s) and the caption (5.2 s to 10 s)
-  return function frame(now) {
+  return function frame(clock) {
+    // the scan plays first; the hand-off follows from 4.15 s, then the rest
+    const now = clock < 4.15 ? Math.min(clock, 2.3) : clock < 6.25 ? clock - 1.85 : clock - 1.15;
     const t = now < 2.3 ? now : now < 3.5 ? 2.3 : now < 5.2 ? now - 1.2 : now < 10 ? 4 : now - 6;
     const W = Math.PI * 2;
     const clamp = (x) => Math.max(0, Math.min(1, x));
     const seg = (a, b) => clamp((t - a) / (b - a));
     const io = (x) => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+    const out = (x) => 1 - Math.pow(1 - x, 4);
     const back = (x) => x <= 0 ? 0 : x >= 1 ? 1 : 1 + 2.3 * Math.pow(x - 1, 3) + 1.3 * Math.pow(x - 1, 2);
     const mix = (a, b, u) => a + (b - a) * u;
-    const osc = (n, ph) => Math.sin(W * (now * n / 18 + ph));
+    const osc = (n, ph) => Math.sin(W * (clock * n / 19.2 + ph));
+    const rn = (a, b) => clamp((clock - a) / (b - a));
     const sg = (a, b) => clamp((now - a) / (b - a));
     const set = (n, tr, op) => { n.style.transform = tr; if (op !== undefined) n.style.opacity = op; };
 
     // devices drift in, float, then leave
-    const pIn = back(seg(0.95, 2.05)), lIn = back(seg(1.2, 2.35)), gone = io(seg(10.1, 11.1)), near = io(seg(4.3, 5.6)) - io(seg(9.3, 10.3));
-    set(k.pho, `translate3d(${mix(-560, 0, pIn) - 620 * gone + 4 * osc(2, 0.2)}px, ${mix(60, 0, pIn) + 7 * osc(3, 0)}px, ${-70 * near}px) rotateY(${mix(50, 15, pIn) + 2 * osc(2, 0)}deg) rotateX(${4 + 2 * osc(3, 0.3)}deg) rotateZ(${mix(-16, -4, pIn) + osc(2, 0.4)}deg)`, clamp(pIn * 3));
+    const pIn = out(rn(1.1, 2.45)), lIn = out(rn(0.75, 1.95)), lean = 1 - io(rn(3.45, 4.5)), gone = io(seg(10.1, 11.1)), near = io(seg(4.3, 5.6)) - io(seg(9.3, 10.3));
+    set(k.pho, `translate3d(${mix(-560, 0, pIn) - 620 * gone + 232 * lean + 4 * osc(2, 0.2)}px, ${mix(60, 0, pIn) + 26 * lean + 7 * osc(3, 0)}px, ${-70 * near + 40 * lean}px) rotateY(${mix(50, 15, pIn) + 2 * osc(2, 0)}deg) rotateX(${4 + 2 * osc(3, 0.3)}deg) rotateZ(${mix(-9, -4, pIn) + 3 * lean + osc(2, 0.4)}deg)`, clamp(pIn * 3));
+    k.pho.style.zIndex = lean > 0.001 ? 3 : 0;
     set(k.lap, `translate3d(${mix(640, 0, lIn) + 700 * gone - 4 * near}px, ${mix(70, 0, lIn) + 6 * osc(2, 0.55) - 4 * near}px, ${90 * near}px) rotateY(${mix(-46, -11, lIn) + 1.5 * osc(2, 0.3)}deg) rotateX(3deg) rotateZ(${mix(9, 1, lIn)}deg)`, clamp(lIn * 3));
 
     // one camera drives both pictures
@@ -143,26 +161,41 @@ function makeRenderer(el) {
     const cam = `translate(300 200) rotate(${1.3 * osc(2, 0.35)}) scale(${cs}) translate(${-cx} ${-cy})`;
     k.cam1.setAttribute('transform', cam); k.cam2.setAttribute('transform', cam);
 
-    // the picture lifts off the phone and lands on the laptop
-    const fly = io(sg(3.5, 4.9)), arc = Math.sin(Math.PI * fly);
-    set(k.win, `translate3d(${mix(-566, 0, fly)}px, ${mix(12, 0, fly) - 8 * arc}px, ${60 * arc}px) rotateY(${mix(24, 0, fly)}deg) rotateZ(${mix(-5, 0, fly) + 5 * arc}deg) scale(${mix(1.16, 1, fly)})`, sg(3.28, 3.5));
+    // the phone finds the code, locks on, and snaps it
+    const aim = out(rn(1.25, 2.55)), lock = out(rn(2.35, 2.75)), snap = rn(2.95, 3.27);
+    k.cam3.setAttribute('transform', `translate(300 200) rotate(${mix(5, 0, aim) + 0.8 * osc(3, 0.1)}) scale(${mix(0.74, 0.92, aim)}) translate(${-300 + mix(330, 0, aim) + 4 * osc(4, 0)} ${-241 + 3 * osc(5, 0.3)})`);
+    const bs = mix(1.35, 1, lock) - 0.05 * Math.sin(Math.PI * snap);
+    k.brk.setAttribute('transform', `translate(300 241) scale(${bs}) translate(-300 -241)`); k.brk.style.opacity = rn(2.3, 2.5);
+    k.flash.style.opacity = 0.9 * Math.sin(Math.PI * Math.pow(snap, 0.6));
+    k.scan.style.opacity = 1 - io(rn(3.55, 4.15));
+    k.qr.style.opacity = 1 - io(rn(3.35, 3.85)); k.qr.style.transform = `scale(${1 + 0.05 * Math.sin(Math.PI * snap) - 0.12 * io(rn(3.35, 3.85))})`;
 
-    // The eye moves between the devices. Its glow stays behind them.
-    const up = io(seg(0.85, 1.9)) - io(seg(10.3, 11.4));
-    const es = mix(0.62, 0.43, up), ex = mix(0, -47, up), ey = 4 * osc(2, 0.1) * up;
+    // a small spinner while the window waits for the picture
+    k.spin.style.opacity = rn(3.8, 4.1) * (1 - rn(5.75, 6.05)); k.spin.style.transform = `rotate(${Math.floor(clock * 9) * 45}deg)`;
+
+    // the picture lifts off the phone and lands on the laptop
+    const fly = io(sg(3.08, 4.2)), arc = Math.sin(Math.PI * fly);
+    set(k.win, `translate3d(${mix(-566, 0, fly)}px, ${mix(12, 0, fly) - 8 * arc}px, ${60 * arc}px) rotateY(${mix(24, 0, fly)}deg) rotateZ(${mix(-5, 0, fly) + 5 * arc}deg) scale(${mix(1.16, 1, fly)})`, sg(2.96, 3.14));
+
+    // eye: big in the middle, then small on top
+    const box = el.getBoundingClientRect(), f = box.width / 1280 || 1;
+    const at = (n) => { const r = n.getBoundingClientRect(); return [(r.left + r.width / 2 - box.left) / f, (r.top + r.height / 2 - box.top) / f]; };
+    const pg = at(k.pe), land = io(rn(0.75, 1.85)), free = io(rn(3.35, 4.4)), back2 = io(seg(10.3, 11.4));
+    const m3 = (a, b, c, d) => mix(mix(mix(a, b, land), c, free), d, back2);
+    const es = m3(0.62, 0.125, 0.43, 0.62), ex = m3(0, pg[0] - 640, -47, 0), ey = m3(0, pg[1] - 220, 4 * osc(2, 0.1), 0) - 34 * Math.sin(Math.PI * free);
     k.eye.style.transform = k.glow.style.transform = `translate(${ex}px, ${ey}px) scale(${es})`;
-    const blink = (a) => { const u = seg(a, a + 0.34); return Math.sin(Math.PI * u); };
-    const o = 1 - 0.96 * Math.max(blink(0.4), blink(1.95), blink(9.0));
+    const blink = (a) => Math.sin(Math.PI * rn(a, a + 0.34));
+    const o = 1 - 0.96 * Math.max(blink(0.4), blink(3.02), blink(16.15));
     const y = (v) => (193 + (v - 193) * o).toFixed(1);
     const d = `M0 193C54 ${y(67)} 152 ${y(0)} 256 ${y(0)}S458 ${y(67)} 512 193C458 ${y(319)} 360 ${y(386)} 256 ${y(386)}S54 ${y(319)} 0 193Z`;
     k.lid.setAttribute('d', d); k.lidc.setAttribute('d', d);
 
     // gaze: follows the picture, then the work
-    const look = io(seg(1.7, 2.2)), side = io(sg(3.5, 4.9)), rest = io(seg(9.5, 10.1));
+    const look = io(rn(1.6, 2.2)), side = io(sg(3.08, 4.2)), rest = io(seg(9.5, 10.1));
     const glance = io(sg(7.8, 8.3)) - io(sg(9.0, 9.6));
     const gx = mix(mix(mix(0, -30, look), 30, side), -30, glance) * (1 - rest);
     // the eye lights up while something passes between the two
-    const pass = Math.sin(Math.PI * sg(3.3, 5.2)) + Math.sin(Math.PI * sg(7.6, 9.1));
+    const pass = 1.3 * Math.sin(Math.PI * rn(3.1, 4.6)) + Math.sin(Math.PI * sg(3.0, 4.4)) + Math.sin(Math.PI * sg(7.6, 9.1));
     k.halo.style.opacity = `calc(var(--glow) * ${1 + 0.7 * pass})`; k.halo.style.transform = `scale(${1 + 0.16 * pass})`;
     k.iris.setAttribute('transform', `translate(${gx} 0)`);
 
@@ -178,17 +211,15 @@ function makeRenderer(el) {
     // and it shows up over the phone's own picture
     k.ban.style.opacity = io(sg(7.85, 8.45)) * fade;
 
-    const box = el.getBoundingClientRect(), f = box.width / 1280 || 1;
-    const at = (n) => { const r = n.getBoundingClientRect(); return [(r.left + r.width / 2 - box.left) / f, (r.top + r.height / 2 - box.top) / f]; };
     const home = [640 + ex + (gx + 9.2) * es, 220 + ey + 9.5 * es], hw = 190 * es, tip = 0.4 * 50;
     const hot = (n) => { const p = at(n); return [p[0] + tip, p[1] + tip]; };
     const a1 = hot(k.a1), a2 = hot(k.a2), a3 = hot(k.a3), park = [a3[0] - 40, a3[1] + 88];
     const go = (from, to, u, bend) => { const s = Math.sin(Math.PI * u) * bend; return [mix(from[0], to[0], u) + s, mix(from[1], to[1], u) - Math.abs(s) * 0.4]; };
     const tap = (x, a) => 1 - 0.16 * Math.sin(Math.PI * clamp((x - a) / 0.24));
     // the eye's arrow fetches the picture from the phone, sets it down on the laptop, and goes home
-    const lv = io(sg(2.3, 3.15)), rt = io(sg(5.15, 6.0)), away = now > 2.3 && now < 6.0;
-    const grip = hot(k.gw), e = !away ? home : now < 5.15 ? go(home, grip, lv, -14) : go(grip, home, rt, 24);
-    const ew = mix(hw, 56, lv * (1 - rt)) * tap(now, 3.18) * tap(now, 4.88);
+    const lv = io(sg(2.3, 2.9)), rt = io(sg(5.1, 5.9)), away = now > 2.3 && now < 5.9;
+    const grip = hot(k.gw), e = !away ? home : now < 5.1 ? go(home, grip, lv, -14) : go(grip, home, rt, 24);
+    const ew = mix(hw, 56, lv * (1 - rt)) * tap(now, 2.9) * tap(now, 4.14);
     k.cur.style.transform = `translate(${e[0] - 50}px, ${e[1] - 50}px) scale(${ew / 100}, ${ew / 100 * (away ? 1 : clamp(o * 1.25 - 0.05))})`;
     k.curp.setAttribute('stroke-opacity', clamp(lv * 3) * (1 - clamp(rt * 3 - 2)));
     // the Mac's own cursor writes the caption, then does the work
