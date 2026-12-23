@@ -56,7 +56,10 @@
     </picture>
     <div id="visual" aria-hidden="true">
       <div id="frame" hidden><i></i><i></i><i></i><i></i><div id="qr"></div></div>
-      <svg id="camera" viewBox="0 0 80 80" hidden><rect x="20" y="5" width="40" height="70" rx="9"/><path d="M35 13h10M36 67h8"/><circle cx="40" cy="39" r="9"/></svg>
+      <picture id="statusLogo" hidden>
+        <source media="(prefers-color-scheme: light)" srcset="/skygaze-eye-light.png">
+        <img src="/skygaze-eye-dark.png" width="512" height="386" alt="Skygaze">
+      </picture>
       <div id="loading"></div>
     </div>
     <h1 id="title">Connecting…</h1>

@@ -67,7 +67,7 @@ function phoneLayout() {
   }
 }
 
-function view(title, detail, button, callback, visual = 'camera') {
+function view(title, detail, button, callback, visual) {
   clearTimeout(idle)
   if (!$('wakeOption').hidden) {
     hideWakeOption()
@@ -76,6 +76,7 @@ function view(title, detail, button, callback, visual = 'camera') {
   document.body.classList.remove('live', 'idle', 'scanHome')
   const showCode = visual === 'frame' && device?.role === 'screen'
   document.body.classList.toggle('landing', showCode)
+  document.body.classList.toggle('viewerNotice', visual === 'statusLogo')
   $('help').title = showCode ? $('help').querySelector('span').textContent : 'Help'
   $('help').setAttribute('aria-label', $('help').title)
   $('desktopSteps').hidden = !showCode
@@ -89,7 +90,8 @@ function view(title, detail, button, callback, visual = 'camera') {
   $('action').onclick = callback || null
   $('addHome').hidden = true
   $('alternate').hidden = true
-  for (const id of ['frame', 'camera', 'loading']) $(id).toggleAttribute('hidden', visual !== id)
+  $('visual').hidden = !visual
+  for (const id of ['frame', 'statusLogo', 'loading']) $(id).toggleAttribute('hidden', visual !== id)
   $('controls').hidden = $('full').hidden = true
   $('manage').hidden = !device?.paired
 }
@@ -252,7 +254,7 @@ function pausedView() {
   } else if (phone()) {
     view('Camera stopped', 'Your computer is still paired.', 'Start camera', resumeCamera)
   } else {
-    view('Camera stopped', 'Tap Start camera on your phone to resume.')
+    view('Camera stopped', 'Tap Start camera on your phone to resume.', null, null, 'statusLogo')
     showWakeOption(true)
   }
 }
@@ -285,7 +287,7 @@ function waiting() {
     showShortcut()
   } else {
     status('')
-    view('Phone paired', 'Open the website on your phone to start streaming or ')
+    view('Phone paired', 'Open the website on your phone to start streaming or ', null, null, 'statusLogo')
     const replace = document.createElement('button')
     replace.textContent = 'connect a new phone'
     replace.onclick = () => showInfo('pairing')
@@ -480,7 +482,8 @@ function connect() {
     if (code === 4001) {
       ended = true
       status('Inactive')
-      view('Open in another tab', 'Only one tab can stream at a time.', 'Use this tab', () => location.reload())
+      view('Open in another tab', 'Only one tab can stream at a time.', 'Use this tab', () => location.reload(),
+        device.role === 'screen' ? 'statusLogo' : null)
     } else if (code === 4003) {
       if (device.paired) return forgetLocal()
       ended = true

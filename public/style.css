@@ -58,7 +58,6 @@ body:not(.handset) #help svg{width:30px;height:30px}
 #manage:not([hidden]) + #status i{display:none}
 main{align-self:center;display:flex;align-items:center;flex-direction:column;text-align:center;padding:22px 20px 32px}
 #visual{margin-bottom:30px}
-#visual:has(> #camera:not([hidden])){display:none}
 #frame{width:clamp(170px,min(26vh,58vw),240px);position:relative;--offset:-13px;margin:13px 0 14px}
 body:not(.scanning) #frame i{display:none}
 #frame i{position:absolute;width:28px;height:28px;border:3px solid var(--accent);border-width:3px 0 0 3px;border-radius:14px 0 0 0}
@@ -342,25 +341,50 @@ body:not(.landing) #github,#landingEye,footer .privacyLink{display:none}
 }
 body:not(.handset,.landing) #title{font-size:clamp(24px,3.15vw,28px)}
 body:not(.handset,.landing) #detail{font-size:14px}
+.landing,.scanHome,.viewerNotice{
+  --unit:clamp(1px,min(.093vw,.149dvh),1.45px);
+  --eye-width:calc(80 * var(--unit));
+  --eye-gap:calc(16 * var(--unit));
+  --intro-title:min(28px,24.5 * var(--unit));
+  --intro-copy:min(14px,12 * var(--unit));
+  --intro-inset:calc(15 * var(--unit));
+  --qr-gap:calc(23 * var(--unit));
+  --qr-size:calc(135 * var(--unit));
+  & header{display:none}
+  & #statusLogo img,& #landingEye{width:var(--eye-width);height:auto}
+}
+.viewerNotice{
+  & #statusLogo img{display:block}
+  & #visual{margin-bottom:var(--eye-gap)}
+  & main{grid-row:2}
+}
+@media(min-height:401px){
+  .viewerNotice main{
+    /* Reserve the QR page's vertical space so changing screens doesn't move the eye. */
+    --intro-height:calc(var(--eye-width) * 386 / 512 + var(--eye-gap) + 2 * 1.18 * var(--intro-title)
+      + 3 * 1.4 * var(--intro-copy) + var(--qr-size) + 5 * var(--unit) + 2 * var(--qr-gap));
+    align-self:start;
+    padding-top:calc((100dvh - var(--intro-height) + var(--intro-inset)) / 2);
+  }
+}
 /* Both pairing screens share the same intro, with different actions and footers. */
 .landing,.scanHome{
-  --unit:clamp(1px,min(.093vw,.149dvh),1.45px);
   --caption:#aaa;
-  &::after,& header{display:none}
+  &::after{display:none}
   & #landingEye{
-    display:block;order:-2;width:calc(80 * var(--unit));height:auto;margin-bottom:calc(16 * var(--unit));
+    display:block;order:-2;margin-bottom:var(--eye-gap);
     filter:drop-shadow(0 0 1px #568cff85) drop-shadow(0 5px 12px #5d8bff66);
   }
-  & #title{order:-1;font-size:min(28px,24.5 * var(--unit));font-weight:750;line-height:1.18;letter-spacing:-.038em;max-width:16em}
-  & #detail,& #desktopSteps{font-size:min(14px,12 * var(--unit));line-height:1.4;font-weight:400;letter-spacing:-.008em}
-  & #detail{order:-1;color:var(--caption);letter-spacing:.008em;max-width:20em;text-wrap:wrap;margin:calc(5 * var(--unit)) 0 calc(23 * var(--unit))}
+  & #title{order:-1;font-size:var(--intro-title);font-weight:750;line-height:1.18;letter-spacing:-.038em;max-width:16em}
+  & #detail,& #desktopSteps{font-size:var(--intro-copy);line-height:1.4;font-weight:400;letter-spacing:-.008em}
+  & #detail{order:-1;color:var(--caption);letter-spacing:.008em;max-width:20em;text-wrap:wrap;margin:calc(5 * var(--unit)) 0 var(--qr-gap)}
 }
 .landing{
   --edge:clamp(16px,4vw,72px);
   grid-template-rows:1fr auto 1fr;
-  & main{grid-row:2;padding:calc(15 * var(--unit)) 16px 0}
-  & #visual{margin:0 0 calc(23 * var(--unit))}
-  & #frame{width:calc(135 * var(--unit));width:round(nearest,calc(135 * var(--unit)),1px);margin:0}
+  & main{grid-row:2;padding:var(--intro-inset) 16px 0}
+  & #visual{margin:0 0 var(--qr-gap)}
+  & #frame{width:var(--qr-size);width:round(nearest,var(--qr-size),1px);margin:0}
   & #qr svg{border-radius:9%;box-shadow:none}
   & #desktopSteps{color:var(--accent);text-wrap:balance}
   & footer{
@@ -391,10 +415,8 @@ body:not(.handset,.landing) #detail{font-size:14px}
   }
 }
 @media(max-height:500px){
-  .landing,.scanHome{
-    & #landingEye{width:60px;margin-bottom:10px}
-    & #title{font-size:22px}
-    & #detail,& #visual{margin-bottom:12px}
+  .landing,.scanHome,.viewerNotice{
+    --eye-width:60px;--eye-gap:10px;--intro-title:22px;--intro-inset:0px;--qr-gap:12px;
   }
   .landing{
     & main{padding-block:12px}

@@ -133,6 +133,23 @@ async function live(label) {
   console.log(label,evidence)
 }
 async function visible(p, text) { await p.getByRole('heading', {name:text,exact:true}).waitFor() }
+async function checkViewerLogo(landingBounds) {
+  const eye = viewer.locator('#statusLogo img')
+  await eye.waitFor()
+  assert(await viewer.locator('header .brand').isHidden())
+  assert(await viewer.locator('#landingEye').isHidden())
+  const bounds = await eye.boundingBox()
+  for (const key of ['x','y','width','height']) {
+    assert(Math.abs(bounds[key] - landingBounds[key]) < 1, 'Match the landing eye ' + key)
+  }
+  for (const colorScheme of ['dark','light']) {
+    await viewer.emulateMedia({colorScheme})
+    await viewer.waitForFunction(theme => {
+      const image = document.querySelector('#statusLogo img')
+      return image.currentSrc.endsWith('/skygaze-eye-' + theme + '.png') && image.complete && image.naturalWidth
+    }, colorScheme)
+  }
+}
 async function checkDesktopType() {
   for (const [id, max] of [['title',28], ['detail',14], ['desktopSteps',14]]) {
     const text = viewer.locator('#' + id)
@@ -811,6 +828,7 @@ try {
   await viewer.goto(url)
   await brand(viewer)
   const invitation = await scan(viewer)
+  const landingBounds = await viewer.locator('#landingEye').boundingBox()
   for (const colorScheme of ['dark', 'light']) {
     await viewer.emulateMedia({ colorScheme })
     const dark = colorScheme === 'dark'
@@ -899,6 +917,7 @@ try {
   await viewer.locator('#freeze').click()
   await phone.locator('#stop').tap()
   await visible(viewer,'Camera stopped')
+  await checkViewerLogo(landingBounds)
   await checkDesktopType()
   await testDesktopHelp()
   await checkDesktopFooter(viewer, true)
@@ -988,6 +1007,7 @@ try {
   const oldScreen = await viewer.context().storageState()
   await phone.close()
   await visible(viewer,'Phone paired')
+  await checkViewerLogo(landingBounds)
   await checkDesktopType()
   await checkDesktopFooter(viewer, true)
   assert(await viewer.locator('#status').isHidden())
