@@ -59,6 +59,9 @@ async function checkPairingIntro(p, next) {
   assert(await p.locator('header .brand').isHidden())
   const eye = p.locator('#landingEye')
   await eye.evaluate(img => img.decode())
+  const animate = await p.evaluate(() => matchMedia('(prefers-reduced-motion: no-preference)').matches)
+  assert.equal(await eye.evaluate(img => new URL(img.currentSrc).pathname),
+    animate ? '/skygaze-logo-animated.svg' : '/skygaze-eye-blue.png')
   const logo = await eye.boundingBox()
   const [h, s, content] = await Promise.all([heading, subtitle, p.locator(next)].map(el => el.boundingBox()))
   assert(logo && logo.y + logo.height <= h.y)
@@ -219,6 +222,14 @@ async function testFrames() {
   await viewer.getByRole('button', {name:'Freeze frame'}).click()
   await viewer.getByText('Frozen', {exact:true}).waitFor()
   await checkDesktopFooter(viewer, true)
+  for (const colorScheme of ['dark', 'light']) {
+    await viewer.emulateMedia({colorScheme})
+    const margin = colorScheme === 'light' ? 'rgb(255, 255, 255)' : 'rgb(0, 0, 0)'
+    for (const selector of ['#video', '#inspection']) {
+      assert.equal(await viewer.locator(selector).evaluate(el => getComputedStyle(el).backgroundColor), margin)
+    }
+    assert.equal(await phone.locator('#video').evaluate(el => getComputedStyle(el).objectFit), 'cover')
+  }
   assert(await still.evaluate(c => {
     const v = document.querySelector('#video')
     window.frozenPixels = c.toDataURL()
@@ -634,9 +645,7 @@ async function brand(p) {
   assert.equal(await logo.getAttribute('alt'), 'Skygaze')
   assert.doesNotMatch(await p.locator('header').innerText(), /skygaze/i)
   await logo.evaluate(image => image.decode())
-  const animate = await p.evaluate(() => matchMedia('(prefers-reduced-motion: no-preference)').matches)
-  const expected = animate ? '/skygaze-logo-animated.svg' : '/skygaze-eye-blue.png'
-  assert.equal(await logo.evaluate(image => new URL(image.currentSrc).pathname), expected)
+  assert.equal(await logo.evaluate(image => new URL(image.currentSrc).pathname), '/skygaze-eye.png')
   assert.equal(await p.locator('meta[name="apple-mobile-web-app-title"]').getAttribute('content'), 'Skygaze')
   const host = new URL(url).host
   assert.deepEqual(await p.locator('[data-site]').allTextContents(), [host, host])

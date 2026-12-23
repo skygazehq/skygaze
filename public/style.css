@@ -10,7 +10,7 @@
     --panel:#fafbfe;--line:#171b262e;--hover:#191d290d;--active:#383c44;
     --field:#f6f7f9;--placeholder:#535a64;--disabled:#dfe2e7;
   }
-  body:not(.live) .brand{filter:drop-shadow(0 1px 1px #6691fc99)}
+  body:not(.live) .brand{filter:invert(1)}
   body.scanning::before,body:not(.live)::after{display:none}
   body:not(.live,.scanning){
     --dots:#00000016;
@@ -329,6 +329,12 @@ body:not(.landing) #github,#landingEye,footer .privacyLink{display:none}
  }
 }
 @media(prefers-color-scheme:light){
+  /* Only the receiving screen has margins around the video. */
+  .live:has(#controls[hidden]){
+    & #video,& #inspection{background:white}
+    & header{background:none}
+    & .brand{filter:invert(1) drop-shadow(0 0 1px #fffc)}
+  }
   .live footer:has(#messageForm:not([hidden])) #status{color:var(--accent)}
   #keepAwake span{background:#868c95}
 }
