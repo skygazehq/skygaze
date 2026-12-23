@@ -193,9 +193,12 @@ async function testDesktopHelp() {
   assert.equal(await dialog.getByRole('tablist').count(), 0)
   assert(await dialog.locator('#heading').isHidden())
   const banner = dialog.locator('#helpBanner')
-  await banner.getByRole('img').waitFor()
+  const demo = banner.locator('video')
+  await demo.waitFor()
+  assert(await demo.evaluate(el => el.muted && el.playsInline && el.controls && el.preload === 'none'))
+  await viewer.waitForFunction(() => document.querySelector('#helpBanner video')?.currentTime > 0)
   const box = await banner.boundingBox()
-  assert(Math.abs(box.height - box.width * 440 / 1280) < 1, 'Wide Help banner fits the artwork')
+  assert(Math.abs(box.height - box.width * 9 / 16) < 1, 'Help video fits without cropping')
   const link = await toAgents.boundingBox()
   const close = await dialog.locator('#close').boundingBox()
   assert(link.x + link.width < close.x && Math.abs(link.y - close.y) < 1)
@@ -205,6 +208,7 @@ async function testDesktopHelp() {
   await toAgents.press('Enter')
   await agents.waitFor()
   assert(await banner.isHidden())
+  assert.equal(await demo.count(), 0)
   const top = (await agents.boundingBox()).y
   const back = await toUsers.boundingBox()
   assert(Math.abs(top - back.y - back.height - 16) < 1, 'Agent guide starts just below the controls')
@@ -216,7 +220,7 @@ async function testDesktopHelp() {
   assert(await toUsers.evaluate(el => el === document.activeElement))
   await toUsers.press('Space')
   await users.waitFor()
-  await banner.getByRole('img').waitFor()
+  await demo.waitFor()
   await users.evaluate(el => { el.scrollTop = el.scrollHeight })
   await toAgents.click()
   await agents.waitFor()
@@ -666,10 +670,11 @@ async function shortcut(p) {
   await p.locator('#help').tap()
   await p.locator('#guide').waitFor()
   assert(await p.locator('#heading').isHidden())
-  await p.locator('#helpBanner').getByRole('img').waitFor()
+  await p.locator('#helpBanner video').waitFor()
   assert(await p.locator('#guideSwitch').isHidden())
   assert(await p.locator('#shortcut').isHidden())
   await p.locator('#close').tap()
+  await p.locator('#helpBanner video').waitFor({state:'detached'})
 }
 async function unpair(p) {
   await p.mouse.move(50,50)
@@ -834,6 +839,8 @@ try {
   await viewer.goto(url)
   await brand(viewer)
   await scan(viewer)
+  assert(await viewer.evaluate(() => !performance.getEntriesByType('resource').some(r => r.name.includes('/guide-v1/'))),
+    'The Help video and poster should load only when the user guide is open')
   const landingBounds = await viewer.locator('#landingEye').boundingBox()
   // Before pairing, the inactive tab uses the regular footer instead of the fixed message bar.
   const second = await page(browser,{storageState:await viewer.context().storageState()},'second-screen')

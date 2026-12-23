@@ -5,7 +5,6 @@ import { videoLink } from './video.js'
 import { audioControls } from './audio.js'
 import { messageControls } from './messages.js'
 import { frameControls } from './frames.js'
-import { playHelpBanner } from './help-banner.js'
 import { signalHost, webOrigins } from './hosts.js'
 import { readInvitation, watchQR } from './scanner.js'
 
@@ -633,6 +632,11 @@ document.onfullscreenchange = () => {
   $('full').blur()
   reveal()
 }
+const helpBanner = $('helpBanner')
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
+reducedMotion.addEventListener('change', () => {
+  if (reducedMotion.matches) helpBanner.firstElementChild?.pause()
+})
 function selectGuide(agent) {
   $('guide').hidden = agent
   $('agentGuide').hidden = !agent
@@ -640,15 +644,23 @@ function selectGuide(agent) {
   $('toUserGuide').hidden = !agent
   $(agent ? 'agentGuide' : 'guide').scrollTop = 0
   if (agent) return hideBanner()
-  $('helpBanner').hidden = false
-  stopBanner = playHelpBanner($('helpBanner'))
+  // Keep both the poster and the video out of the initial page load.
+  const demo = document.importNode($('helpDemo').content.firstElementChild, true)
+  demo.autoplay = !reducedMotion.matches && !navigator.connection?.saveData
+  demo.onerror = hideBanner
+  helpBanner.hidden = false
+  helpBanner.append(demo)
 }
 $('guideSwitch').onclick = () => selectGuide($('agentGuide').hidden)
-let stopBanner
 function hideBanner() {
-  stopBanner?.()
-  stopBanner = null
-  $('helpBanner').hidden = true
+  helpBanner.hidden = true
+  const demo = helpBanner.firstElementChild
+  if (!demo) return
+  demo.onerror = null
+  demo.pause()
+  demo.removeAttribute('src')
+  demo.load() // Cancel any remaining download and release the decoder.
+  demo.remove()
 }
 $('info').addEventListener('close', () => {
   if (!$('info').open) hideBanner()
