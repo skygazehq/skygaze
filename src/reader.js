@@ -1,10 +1,10 @@
 // Play speech separately from the outgoing microphone.
-export function mediaReader(player, replayButton, notice, failed, played, requestVoice) {
-  let worker, url, timeout, greeting, pending, watchdog, hint
+export function mediaReader(player, replayButton, notice, failed, played) {
+  let worker, url, timeout, watchdog, hint
   let prepared, context, source, clip
   let id = 0
 
-  // A first model download can outlast the camera tap's audio permission.
+  // The first message can outlast the camera tap's audio permission.
   // Reserve a playback context on that tap, without playing anything.
   function prepare() {
     if (prepared || context || !window.AudioContext || !navigator.userActivation?.isActive) return
@@ -53,26 +53,20 @@ export function mediaReader(player, replayButton, notice, failed, played, reques
     })
   }
 
-  function playMessage() {
-    if (greeting || !pending) return
-    clip = new Blob([pending], { type: 'audio/wav' })
-    url = URL.createObjectURL(clip)
-    pending = null
-    player.src = url
-    replayButton.disabled = false
-    play()
+  function clearTimers() {
+    clearTimeout(timeout)
+    timeout = null
+    clearTimeout(hint)
+    notice.hidden = true
   }
 
   function clear() {
     ++id
-    clearTimeout(timeout)
-    clearTimeout(hint)
-    notice.hidden = true
+    clearTimers()
+    clearTimeout(watchdog)
     source?.stop()
     source = clip = null
-    pending = null
-    if (greeting || !player.hasAttribute('src')) return
-    clearTimeout(watchdog)
+    if (!player.hasAttribute('src')) return
     player.pause()
     player.removeAttribute('src')
     player.load()
@@ -80,60 +74,59 @@ export function mediaReader(player, replayButton, notice, failed, played, reques
     url = null
   }
 
-  function backup(message) {
-    notice.textContent = 'Using the backup voice.'
-    notice.hidden = false
-    hint = setTimeout(() => { notice.hidden = true }, 3500)
+  function warm() {
+    if (worker) return
     try {
-      if (!worker) {
-        const current = worker = new Worker('/voice-worker.js')
-        worker.onerror = () => { if (worker === current) failed() }
-        worker.onmessage = ({ data }) => {
-          if (data.id !== id || worker !== current) return
-          clearTimeout(timeout)
-          if (!data.wav || data.wav.length <= 44) return failed()
-          pending = data.wav
-          playMessage()
-        }
+      const current = worker = new Worker('/voice-worker.js')
+      worker.onerror = () => {
+        if (worker !== current) return
+        worker.terminate()
+        worker = null
+        // An idle preload failure should be retried on the first message.
+        if (timeout) failed()
       }
-      timeout = setTimeout(failed, 10000)
-      worker.postMessage({ id, message })
-    } catch { failed() }
+      worker.onmessage = ({ data }) => {
+        if (data.id !== id || worker !== current) return
+        clearTimers()
+        if (!data.wav || data.wav.length <= 44) return failed()
+        clip = new Blob([data.wav], { type: 'audio/wav' })
+        url = URL.createObjectURL(clip)
+        player.src = url
+        replayButton.disabled = false
+        play()
+      }
+    } catch { /* Report failure only when speech is requested. */ }
   }
 
-  async function speak(message) {
+  function speak(message) {
     clear()
-    const current = id
     replayButton.disabled = true
+    warm()
+    if (!worker) return failed()
     hint = setTimeout(() => {
-      notice.textContent = 'Preparing Amy’s voice…'
+      notice.textContent = 'Preparing voice…'
       notice.hidden = false
     }, 1500)
-    const wav = await requestVoice()
-    if (current !== id) return
-    clearTimeout(hint)
-    notice.hidden = true
-    if (!wav) return backup(message)
-    pending = wav
-    playMessage()
+    timeout = setTimeout(failed, 10000)
+    try { worker.postMessage({ id, message }) }
+    catch { failed() }
   }
 
   function start(message, automatic) {
     try {
-      greeting = !automatic
       player.onended = () => {
         if (!player.ended) return
         clearTimeout(watchdog)
-        if (!greeting && url && !context) played()
-        greeting = false
-        playMessage()
+        if (url && !context) played()
       }
       player.onerror = failed
-      if (greeting) {
-        player.src = '/amy-on.wav'
+      if (message) {
+        if (!automatic) prepare()
+        speak(message)
+      } else if (!automatic) {
+        player.src = '/read-aloud.wav'
         play()
       }
-      if (message) speak(message)
     } catch { failed() }
   }
 
@@ -145,14 +138,9 @@ export function mediaReader(player, replayButton, notice, failed, played, reques
     play()
   }
 
-  function cancel() {
-    greeting = false
-    clear()
-  }
-
   function stop() {
     player.onended = player.onerror = null
-    cancel()
+    clear()
     worker?.terminate()
     worker = null
     context?.close().catch(() => {})
@@ -161,5 +149,5 @@ export function mediaReader(player, replayButton, notice, failed, played, reques
     context = null
   }
 
-  return { prepare, start, speak, replay, cancel, stop }
+  return { prepare, warm, start, speak, replay, cancel: clear, stop }
 }

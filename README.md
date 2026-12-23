@@ -42,7 +42,7 @@ Only pair with a computer you trust. A paired phone can start streaming again wh
 
 ## Run locally
 
-Use Node.js 24 and npm. You can run Skygaze locally without cloud credentials. The first build downloads the files for reading messages aloud.
+Use Node.js 24 and npm. You can run Skygaze locally without cloud credentials. The speech engine is included in the npm dependencies.
 
 ```sh
 git clone https://github.com/skygazehq/skygaze.git

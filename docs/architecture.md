@@ -6,9 +6,11 @@ The page uses WebRTC for one-way video and optional audio. There is no recording
 
 ## Messages and speech
 
-Text, delivery confirmations and voice clips use the paired WebRTC connection. The app keeps no message history. When the phone requests speech, the computer runs [Piper Amy](https://huggingface.co/rhasspy/piper-voices/tree/97f2183611472245675bc257b5849a85ad0e853e/en/en_US/amy/low) (`en_US-amy-low`, 16 kHz) in a browser worker. The first download is about 77 MB before compression. The browser caches the weights when possible. Synthesis stays on the computer and only the latest clip is held in memory for replay until replaced or disconnected. The phone uses its local Pico voice if Amy is unavailable or takes too long.
+The computer sends text over the paired WebRTC connection. The phone confirms delivery when it displays the message and confirms playback when speech finishes. The app keeps no message history.
 
-`npm run build` downloads pinned, checksum-verified files into `output/voice` on the first build. The site serves the model in four parts in `public/amy-v1`, along with its configuration, model card, [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) and [phonemizer](https://github.com/xenova/phonemizer.js). Change the asset directory and cache name together when changing these files. The short “Read aloud is on” confirmation is pre-generated with the same voice in `public/amy-on.wav`.
+The phone loads [Pico](https://github.com/birros/pico2wave.js) in a browser worker while the stream connects. It generates speech locally and keeps only the current clip in memory for replay. Muting, dismissing the message or disconnecting clears the clip. Browsers without workers can use their built-in speech synthesizer.
+
+`npm run build` packages just the US English voice from the pinned npm dependency. The phone downloads about 1.6 MB with gzip. The short “Read aloud is on” confirmation in `public/read-aloud.wav` plays only when you turn speech on without a message waiting.
 
 ## Pairing and reconnecting
 

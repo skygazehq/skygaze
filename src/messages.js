@@ -1,5 +1,4 @@
 import { mediaReader } from './reader.js'
-import { voiceChannel } from './voice.js'
 
 export function messageControls(setReading) {
   const $ = id => document.getElementById(id)
@@ -13,9 +12,7 @@ export function messageControls(setReading) {
   const replay = $('replayMessage')
   const notice = $('speechNotice')
   const synth = window.speechSynthesis
-  let voice, voiceId
-  const reader = window.Worker ? mediaReader($('reader'), replay, notice, speechFailed, played,
-    () => voice?.request(voiceId)) : null
+  const reader = window.Worker ? mediaReader($('reader'), replay, notice, speechFailed, played) : null
   const supported = !!reader || (!!synth && typeof SpeechSynthesisUtterance === 'function')
   let channel, nextId = 0, pending, timer, reading, displayed
   let screen = null, connected = false
@@ -32,7 +29,6 @@ export function messageControls(setReading) {
   }
 
   function silence() {
-    voice?.cancel()
     if (reader) return reader.cancel()
     if (!reading) return
     reading = null
@@ -40,7 +36,6 @@ export function messageControls(setReading) {
   }
 
   function disable() {
-    voice?.cancel()
     toggle.setAttribute('aria-pressed', 'false')
     replay.hidden = true
     if (reader) {
@@ -84,7 +79,7 @@ export function messageControls(setReading) {
   replay.onclick = () => reader ? reader.replay() : speak(text.textContent)
 
   function dismiss() {
-    displayed = voiceId = null
+    displayed = null
     silence()
     panel.hidden = true
     text.textContent = ''
@@ -149,7 +144,7 @@ export function messageControls(setReading) {
     }
     const id = ++nextId
     try {
-      channel.send(JSON.stringify({ id, message, voice: voice.offer(id, message) }))
+      channel.send(JSON.stringify({ id, message }))
     } catch {
       receipt.textContent = 'Send failed'
       return
@@ -163,8 +158,6 @@ export function messageControls(setReading) {
   }
 
   function reset() {
-    voice?.close()
-    voice = null
     channel = null
     clearReceipt()
     setConnected(false)
@@ -175,7 +168,8 @@ export function messageControls(setReading) {
 
   function attach(connection, phone) {
     channel = connection
-    voice = voiceChannel(connection, phone)
+    // Load Pico on the camera device while WebRTC connects, before the first message.
+    if (phone) reader?.warm()
     const ready = () => {
       if (channel !== connection) return
       if (!phone) updateComposer()
@@ -185,12 +179,10 @@ export function messageControls(setReading) {
     connection.onclose = () => { if (channel === connection) reset() }
     connection.onmessage = ({ data }) => {
       if (channel !== connection) return
-      if (phone && data instanceof ArrayBuffer) return voice.receive(data)
       if (typeof data !== 'string' || data.length > 2048) return
       let packet
       try { packet = JSON.parse(data) } catch { return }
       if (!phone) {
-        if (packet?.requestVoice) return voice.receive(packet)
         if (pending && packet?.ack === pending) {
           clearTimeout(timer)
           receipt.textContent = 'Delivered'
@@ -200,12 +192,10 @@ export function messageControls(setReading) {
         }
         return
       }
-      if (packet?.clip) return voice.receive(packet)
       if (!Number.isSafeInteger(packet?.id) || typeof packet.message !== 'string') return
       const message = packet.message.trim()
       if (!message || message.length > input.maxLength) return
       displayed = packet.id
-      voiceId = packet.voice === 'amy' ? packet.id : null
       text.textContent = message
       text.classList.toggle('long', message.length > 90)
       panel.hidden = false

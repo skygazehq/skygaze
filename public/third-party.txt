@@ -37,20 +37,9 @@ Speech
 pico2wave.js, https://github.com/birros/pico2wave.js
 SVOX Pico, copyright 2008–2009 SVOX AG and 2009 The Android Open Source Project.
 Apache License 2.0 for the code. See pico2wave-license.txt.
+Skygaze packages only the US English voice data from this library.
 Review the upstream language data notes separately before redistribution.
 https://sources.debian.org/src/svox/1.0%2Bgit20130326-14.1/debian/copyright/
-
-Piper en_US-amy-low, https://huggingface.co/rhasspy/piper-voices
-See amy-v1/amy-model-card.txt. The model card points to the dataset at
-https://github.com/MycroftAI/mimic3-voices for its terms.
-
-ONNX Runtime Web, https://github.com/microsoft/onnxruntime
-MIT License. See amy-v1/onnx-license.txt.
-
-phonemizer.js, https://github.com/xenova/phonemizer.js
-Apache License 2.0 for the wrapper. See amy-v1/apache-2.0.txt.
-Its eSpeak NG engine has separate licensing and source information at
-https://github.com/espeak-ng/espeak-ng
 
 Icons
 -----

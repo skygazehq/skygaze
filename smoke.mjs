@@ -342,14 +342,12 @@ async function monitorReader() {
   })
 }
 async function heardMessage(index, voice = true) {
-  await phone.waitForFunction(i => window.waveLog[i]?.peak > 0.01, index, { timeout: 50000 })
+  await phone.waitForFunction(i => window.waveLog[i]?.peak > 0.01, index, { timeout: 5000 })
   const wave = await phone.evaluate(i => window.waveLog[i], index)
   assert.equal(wave.voice, voice)
   if (voice) {
-    // Pico and Amy both output 16 kHz. Verify the worker as well as the signal.
     assert.equal(wave.rate, 16000)
-    assert(viewer.workers().some(w => w.url() === url + 'amy.js'))
-    assert(!phone.workers().some(w => w.url() === url + 'voice-worker.js'), 'Unexpected Pico fallback')
+    assert(phone.workers().some(w => w.url() === url + 'voice-worker.js'))
   }
   assert(!wave.muted && wave.volume === 1)
   console.log(voice ? 'Message audio' : 'Read aloud confirmation', wave.duration, 'seconds, peak', wave.peak.toFixed(3))
@@ -366,6 +364,8 @@ async function testMessages() {
   const dismiss = phone.getByRole('button', { name: 'Dismiss message' })
   const replay = phone.getByRole('button', { name: 'Replay message' })
   await field.waitFor()
+  assert(phone.workers().some(w => w.url() === url + 'voice-worker.js'), 'Preload Pico before Send')
+  assert.equal(viewer.workers().length, 0)
   await viewer.locator('#messageReceipt').evaluate(el => {
     window.receipts = []
     new MutationObserver(() => window.receipts.push(el.textContent)).observe(el, {childList:true})
@@ -399,7 +399,7 @@ async function testMessages() {
   assert.equal(await toggle.getAttribute('aria-pressed'), 'true')
   assert(await replay.isVisible())
   const firstDuration = await heardMessage(0)
-  console.log('First Amy message started after', await phone.evaluate(() => window.waveLog[0].start) - firstSent, 'ms')
+  console.log('First Pico message started after', await phone.evaluate(() => window.waveLog[0].start) - firstSent, 'ms')
   if (!safari) {
     await phone.screenshot({path:out+'message-phone.png',scale:'css'})
     await viewer.screenshot({path:out+'message-desktop.png'})
@@ -415,7 +415,7 @@ async function testMessages() {
   await delivered.waitFor()
   assert.equal(await message.innerText(), second)
   assert.notEqual(await heardMessage(2), firstDuration)
-  console.log('Warm Amy message started after', await phone.evaluate(() => window.waveLog[2].start) - secondSent, 'ms')
+  console.log('Warm Pico message started after', await phone.evaluate(() => window.waveLog[2].start) - secondSent, 'ms')
   await dismiss.click()
   assert(await overlay.isHidden())
   assert(await toggle.isVisible())
@@ -442,10 +442,13 @@ async function testMessages() {
     }), 'Message must stay clear of controls at ' + width)
   }
   await phone.setViewportSize(initial)
+  await field.fill('Look down.')
+  await field.press('Enter')
+  await message.filter({hasText:'Look down.'}).waitFor()
   await phone.locator('#reader').evaluate(a => {
     a.play = () => {
       delete a.play
-      return Promise.reject(new DOMException('Playback blocked','NotAllowedError'))
+      return Promise.reject(new DOMException('Playback failed','NotSupportedError'))
     }
   })
   await toggle.click()
@@ -453,13 +456,16 @@ async function testMessages() {
   assert.equal(await viewer.locator('#messageReceipt').textContent(), 'Delivered')
   assert(await overlay.isVisible())
   assert.equal(await toggle.getAttribute('aria-pressed'), 'false')
+  await toggle.click()
+  await heardMessage(3)
+  await toggle.click()
   await dismiss.click()
   await toggle.click()
+  await heardMessage(4, false)
   await field.fill('Look up.')
   await field.press('Enter')
   await delivered.waitFor()
-  await heardMessage(3, false)
-  await heardMessage(4)
+  await heardMessage(5)
   await dismiss.click()
   console.log('Hidden until first message, automatic speech, replay, mute, dismissal and retry verified')
 }
@@ -529,7 +535,7 @@ async function testMicrophone() {
     assert(await phone.evaluate(() => !navigator.audioSession || navigator.audioSession.type === 'play-and-record'))
     await viewer.locator('#messageInput').fill('Keep the camera there.')
     await viewer.locator('#messageInput').press('Enter')
-    await heardMessage(5)
+    await heardMessage(6)
   }
   if (!safari) await phone.screenshot({path:out+'unmuted.png',scale:'css'})
   const play = viewer.getByRole('button',{name:'Play sound',exact:true})
@@ -1071,17 +1077,20 @@ try {
   await live('reopened both browsers without QR')
   await viewer.reload()
   await live('reloaded screen')
+  if (!safari) {
+    // A failed preload should stay silent and retry on the first message.
+    await phone.context().route(url + 'voice-worker.js', route => route.fulfill({ status: 503 }), { times: 1 })
+  }
   await phone.reload()
   await live('reloaded phone')
   if (!safari) {
-    // Fail only this test browser's voice download and verify playback on the phone.
-    await viewer.context().route(url + 'amy.js', route => route.fulfill({ status: 503 }), { times: 1 })
+    assert(await phone.locator('#speechNotice').isHidden())
+    assert(!phone.workers().some(w => w.url() === url + 'voice-worker.js'))
     await viewer.locator('#messageInput').fill('Move closer.')
     await viewer.locator('#messageInput').press('Enter')
-    await phone.locator('#speechNotice').filter({hasText:'Using the backup voice'}).waitFor()
     await viewer.locator('#messageReceipt').filter({hasText:'Read aloud'}).waitFor()
     assert(phone.workers().some(w => w.url() === url + 'voice-worker.js'))
-    console.log('Pico fallback played when Amy was unavailable')
+    console.log('Pico recovered after a failed preload')
   }
   await viewer.locator('#messageInput').fill('Clear on unpair')
   await unpair(viewer)
