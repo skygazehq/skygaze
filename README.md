@@ -30,6 +30,8 @@ With access to your computer’s browser, Skydive can **freeze the picture**, zo
 
 You can also use Skygaze on your own. Click **Freeze**, zoom in and drag to pan. Click **Resume** to return to live video. The camera keeps running while the picture is frozen.
 
+Skygaze is an independent project, not affiliated with or endorsed by OpenAI.
+
 ## Control what you share
 
 - **Unmute** lets the computer hear you. The microphone starts muted each time.
