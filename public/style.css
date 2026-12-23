@@ -216,8 +216,8 @@ dialog p,dialog li{margin-top:18px;font-size:15px;letter-spacing:-.01em}
 dialog ol{padding:0;list-style:none;counter-reset:steps;margin:25px 0}
 dialog li{counter-increment:steps;display:block;position:relative;padding-left:40px}
 dialog li::before{content:counter(steps);position:absolute;left:0;background:var(--hover);color:var(--accent);font-size:13px;font-weight:750;width:26px;line-height:26px;text-align:center;border-radius:50%}
-#info[open]:has(#guideSwitch:not([hidden])){display:flex;flex-direction:column;width:644px;max-width:92vw;max-height:94dvh;padding-block:20px 16px;cursor:auto}
-#helpBanner{position:relative;overflow:hidden;flex:none;aspect-ratio:1280/440;width:calc(100% + 2 * var(--gutter));margin:40px calc(-1 * var(--gutter)) 0}
+#info[open]:has(#guideSwitch:not([hidden])){display:flex;flex-direction:column;width:644px;max-width:92vw;max-height:94dvh;padding-block:60px 16px;cursor:auto}
+#helpBanner{position:relative;overflow:hidden;flex:none;aspect-ratio:1280/440;width:calc(100% + 2 * var(--gutter));margin-inline:calc(-1 * var(--gutter))}
 #guideSwitch[hidden] ~ #helpBanner{margin-top:34px}
 @media(max-height:460px){
  /* Scroll the entire guide when the full-width banner leaves little room for text. */

@@ -636,6 +636,9 @@ function selectGuide(agent) {
   $('toAgentGuide').hidden = agent
   $('toUserGuide').hidden = !agent
   $(agent ? 'agentGuide' : 'guide').scrollTop = 0
+  if (agent) return hideBanner()
+  $('helpBanner').hidden = false
+  stopBanner = playHelpBanner($('helpBanner'))
 }
 $('guideSwitch').onclick = () => selectGuide($('agentGuide').hidden)
 let stopBanner
@@ -649,7 +652,6 @@ $('info').addEventListener('close', () => {
 })
 function showInfo(section) {
   hideBanner()
-  $('helpBanner').hidden = section !== 'guide'
   const titles = { guide: mobile ? 'How it works' : 'Help', pairing: 'Paired devices', shortcut: 'Add to Home Screen' }
   $('heading').textContent = titles[section]
   $('heading').hidden = section === 'guide'
@@ -660,10 +662,7 @@ function showInfo(section) {
   $('pairedDetails').textContent = 'This browser remembers your ' + (phone() ? 'computer' : 'phone') + '. ' + openOn + ' on both devices to reconnect automatically.'
   $('info').showModal()
   $('info').scrollTop = 0
-  if (section === 'guide') {
-    selectGuide(false)
-    stopBanner = playHelpBanner($('helpBanner'))
-  }
+  if (section === 'guide') selectGuide(false)
 }
 $('help').onclick = () => showInfo('guide')
 $('manage').onclick = () => showInfo('pairing')
