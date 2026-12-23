@@ -399,6 +399,8 @@ body:not(.handset,.landing) #detail{font-size:14px}
   & footer #help{width:auto}
   & footer #help svg{display:none}
   & footer #help span{display:inline}
+  & #github{gap:.4em}
+  & #github svg{width:1.2em;height:1.2em;fill:currentColor;stroke:none}
   & footer :is(a,#help):hover{text-decoration:underline;text-underline-offset:3px}
   & footer a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
   & footer .privacyLink{justify-self:end}
