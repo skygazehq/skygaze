@@ -51,7 +51,7 @@ async function page(browser, options, label) {
   return p
 }
 async function checkPairingIntro(p, next) {
-  const heading = p.getByRole('heading', { name:'Let your computer and Skydive see through your phone’s camera.', exact:true })
+  const heading = p.getByRole('heading', { name:'Let your computer & Skydive see through your phone’s camera.', exact:true })
   const subtitle = p.locator('#detail')
   await heading.waitFor()
   await subtitle.waitFor()
