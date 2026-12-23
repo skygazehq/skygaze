@@ -1,8 +1,7 @@
-<p align="center">
-  <a href="https://skygaze.co/"><img src="public/skygaze-logo-animated.svg" width="104" height="78" alt="Open Skygaze"></a>
-</p>
-
-<h1 align="center">Skygaze</h1>
+<h1 align="center">
+  <a href="https://skygaze.co/"><img src="docs/readme-logo.svg" width="144" height="120" alt="Open Skygaze"></a><br>
+  Skygaze
+</h1>
 
 <p align="center">
   <strong>Let your computer and Skydive see through your phone’s camera.</strong><br>
