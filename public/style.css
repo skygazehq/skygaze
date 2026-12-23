@@ -10,7 +10,7 @@
     --panel:#fafbfe;--line:#171b262e;--hover:#191d290d;--active:#383c44;
     --field:#f6f7f9;--placeholder:#535a64;--disabled:#dfe2e7;
   }
-  body:not(.live) .brand{filter:invert(1)}
+  body:not(.live) .brand{filter:drop-shadow(0 1px 1px #6691fc99)}
   body:not(.live,.landing,.scanHome)::before,body:not(.live)::after{display:none}
 }
 /* Controls directly over a camera image always use the dark palette. */
@@ -27,7 +27,9 @@ header,footer,nav,button,#status,#controls{display:flex;align-items:center}
 header,footer{justify-content:space-between;padding:0 max(var(--space),env(safe-area-inset-right)) 0 max(var(--space),env(safe-area-inset-left));transition:opacity .2s}
 header{padding-top:calc(28px + env(safe-area-inset-top));padding-bottom:20px}
 footer{padding-top:20px;padding-bottom:calc(28px + env(safe-area-inset-bottom));min-height:90px;color:var(--muted);font-size:14px;font-weight:550;letter-spacing:-.02em}
-.brand{width:40px;height:auto}
+.logo{display:contents}
+.logo source{display:none}
+.brand{width:40px;height:auto;aspect-ratio:128/97;object-fit:contain}
 nav,#controls{gap:10px}
 svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;width:19px;height:19px}
 button{border:1px solid var(--line);background:transparent;color:var(--control);border-radius:99px;padding:0 17px;font:650 14px/1.3 Manrope,sans-serif;letter-spacing:-.02em;gap:8px;height:42px;justify-content:center;cursor:pointer;transition:background .17s,transform .17s;touch-action:manipulation}
@@ -322,7 +324,6 @@ body:not(.landing) #github,#landingEye,footer .privacyLink{display:none}
 body:not(.handset,.landing) #title{font-size:clamp(24px,3.15vw,28px)}
 body:not(.handset,.landing) #detail{font-size:14px}
 /* Both pairing screens share the same intro, with different actions and footers. */
-.introLogo{display:contents}
 .landing,.scanHome{
   --unit:clamp(1px,min(.093vw,.149dvh),1.45px);
   --caption:#aaa;

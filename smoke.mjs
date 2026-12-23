@@ -110,6 +110,9 @@ async function live(label) {
   await viewer.locator('#label').filter({hasText:/^Live$/}).waitFor()
   await phone.locator('#label').filter({hasText:/^Live$/}).waitFor()
   await checkDesktopFooter(viewer, true)
+  const eye = await viewer.locator('header .brand').boundingBox()
+  const inset = await viewer.locator('header').evaluate(el => parseFloat(getComputedStyle(el).paddingLeft))
+  assert(eye && Math.abs(eye.x - inset) < 1, 'Desktop eye stays at the left edge of the header')
   assert(await viewer.locator('#keepAwake').isHidden())
   assert(await phone.locator('#keepAwake').isHidden())
   await checkPhoneLayout(phone, 'Live')
@@ -601,6 +604,9 @@ async function brand(p) {
   assert.equal(await logo.getAttribute('alt'), 'Skygaze')
   assert.doesNotMatch(await p.locator('header').innerText(), /skygaze/i)
   await logo.evaluate(image => image.decode())
+  const animate = await p.evaluate(() => matchMedia('(prefers-reduced-motion: no-preference)').matches)
+  const expected = animate ? '/skygaze-logo-animated.svg' : '/skygaze-eye-blue.png'
+  assert.equal(await logo.evaluate(image => new URL(image.currentSrc).pathname), expected)
   assert.equal(await p.locator('meta[name="apple-mobile-web-app-title"]').getAttribute('content'), 'Skygaze')
   const host = new URL(url).host
   assert.deepEqual(await p.locator('[data-site]').allTextContents(), [host, host])
