@@ -128,9 +128,11 @@ button.danger{color:var(--accent);border-color:var(--accent);background:var(--in
 button.danger:hover{background:var(--hover)}
 #full{width:48px;height:48px;padding:0}
 #full svg{width:22px;height:22px}
-.idle header:not(:focus-within){background:none;pointer-events:none}
-.idle header:not(:focus-within) .brand{opacity:0;pointer-events:none}
-.idle nav{pointer-events:auto}
+.live:has(#controls[hidden]){
+  & header{display:none}
+  /* Announce the stream state without adding a second label next to Paired. */
+  & #status[data-kind=live] #label{position:absolute;width:0;height:0;overflow:hidden}
+}
 body.idle{cursor:none}
 body:not(.live) :is(#phoneMessage,#speechNotice,#readAloud,#viewerTools){display:none}
 body:has(#messageForm:not([hidden])){--bar:calc(88px + env(safe-area-inset-bottom))}
@@ -332,8 +334,6 @@ body:not(.landing) #github,#landingEye,footer .privacyLink{display:none}
   /* Only the receiving screen has margins around the video. */
   .live:has(#controls[hidden]){
     & #video,& #inspection{background:white}
-    & header{background:none}
-    & .brand{filter:invert(1) drop-shadow(0 0 1px #fffc)}
   }
   .live footer:has(#messageForm:not([hidden])) #status{color:var(--accent)}
   #keepAwake span{background:#868c95}

@@ -110,12 +110,11 @@ async function scan(p) {
   return qr.data
 }
 async function live(label) {
-  await viewer.locator('#label').filter({hasText:/^Live$/}).waitFor()
+  await viewer.locator('body.live #status[data-kind=live]').waitFor({state:'attached'})
   await phone.locator('#label').filter({hasText:/^Live$/}).waitFor()
   await checkDesktopFooter(viewer, true)
-  const eye = await viewer.locator('header .brand').boundingBox()
-  const inset = await viewer.locator('header').evaluate(el => parseFloat(getComputedStyle(el).paddingLeft))
-  assert(eye && Math.abs(eye.x - inset) < 1, 'Desktop eye stays at the left edge of the header')
+  assert(await viewer.locator('header .brand').isHidden())
+  assert(await viewer.locator('#label').isHidden())
   assert(await viewer.locator('#keepAwake').isHidden())
   assert(await phone.locator('#keepAwake').isHidden())
   await checkPhoneLayout(phone, 'Live')
@@ -221,6 +220,7 @@ async function testFrames() {
   const still = viewer.locator('#still')
   await viewer.getByRole('button', {name:'Freeze frame'}).click()
   await viewer.getByText('Frozen', {exact:true}).waitFor()
+  assert(await viewer.locator('header .brand').isHidden())
   await checkDesktopFooter(viewer, true)
   for (const colorScheme of ['dark', 'light']) {
     await viewer.emulateMedia({colorScheme})
@@ -807,7 +807,7 @@ try {
     phone = await page(mobile,phoneOptions,'phone')
     await phone.goto(invitation)
     await phone.locator('#action').tap()
-    await viewer.locator('#label').filter({hasText:/^Live$/}).waitFor({timeout:30000})
+    await viewer.locator('body.live #status[data-kind=live]').waitFor({state:'attached',timeout:30000})
     await live('Relay video')
     const route = await viewer.evaluate(async () => {
       const stats = await window.testPeer.getStats()
