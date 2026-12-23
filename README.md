@@ -63,3 +63,7 @@ Open [localhost:8794](http://localhost:8794/). To try both sides on one computer
 You can use Skygaze’s original code in personal and commercial projects under the [MIT License](LICENSE). Keep the copyright and license notice with copies of the code.
 
 The Skygaze name, eye logos and branded artwork are reserved. Replace them before publishing your own version. See the [third-party notices](public/third-party.txt) for the font, speech tools and other dependencies.
+
+## About
+
+Skygaze is built and maintained by [@jonslimak](https://x.com/jonslimak). Feel free to say hi over DM.
