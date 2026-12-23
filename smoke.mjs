@@ -97,7 +97,7 @@ async function scan(p) {
   await checkDesktopFooter(p, false)
   assert(await p.locator('#status').isHidden())
   assert.equal(await p.locator('footer .privacyLink').getAttribute('href'), '/privacy')
-  assert.equal(await p.locator('#github').getAttribute('href'), 'https://github.com/skygazehq')
+  assert.equal(await p.locator('#github').getAttribute('href'), 'https://github.com/skygazehq/skygaze')
   assert(Math.abs(github.x + github.width/2 - p.viewportSize().width/2) < 1)
   assert(help && help.x + help.width < github.x)
   assert(privacy && privacy.x > github.x + github.width)

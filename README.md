@@ -1,22 +1,49 @@
-# Skygaze
+<p align="center">
+  <a href="https://skygaze.co/"><img src="public/skygaze-logo-animated.svg" width="104" height="78" alt="Open Skygaze"></a>
+</p>
 
-Show your computer what your phone sees. Stream live video between two browsers without an account or an app.
+<h1 align="center">Skygaze</h1>
 
-[Try Skygaze](https://skygaze.co/) · [User guide](docs/usage.md) · [How it works](docs/architecture.md) · [Self-hosting](docs/hosting.md)
+<p align="center">
+  <strong>Let your computer and Skydive see through your phone’s camera.</strong><br>
+  Stream live video to your browser for free. No app or account required.
+</p>
 
-## Try it
+<p align="center">
+  <a href="https://skygaze.co/">Open Skygaze</a> ·
+  <a href="docs/usage.md">User guide</a> ·
+  <a href="docs/hosting.md">Self-hosting</a>
+</p>
+
+## Get started
 
 1. Open [skygaze.co](https://skygaze.co/) on your computer.
-2. Scan the QR code with your phone and allow camera access. You can also open Skygaze on your phone and tap **Scan QR code**.
-3. Point the phone at what you want to show. On the computer, click **Freeze** to zoom in and inspect a detail.
+2. Scan the QR code with your phone’s camera. Open the link, tap **Start camera** and allow camera access.
+3. Keep the page open on your phone. You’ll see the live video on your computer.
 
-The microphone starts muted. You can send instructions from the computer and have the phone read them aloud.
+Next time, open Skygaze in the same two browsers. They’ll remember each other.
 
-**Only pair with a screen you trust.** Reopening Skygaze in the same browsers can restart the stream. Tap **Stop** to keep the camera off until you restart it. Choose **Paired → Unpair devices** to revoke access.
+## Use it with Skydive
+
+Say you’re trying to find a leak under the sink. Point your phone at the pipes and ask Skydive to take a look.
+
+With access to your computer’s browser, Skydive can **freeze the picture**, zoom in and send you a message like “Move a little closer to the joint on the left.” Your phone can read it aloud while you aim the camera.
+
+You can also use Skygaze on your own. Click **Freeze**, zoom in and drag to pan. Click **Resume** to return to live video. The camera keeps running while the picture is frozen.
+
+## Control what you share
+
+- **Unmute** lets the computer hear you. The microphone starts muted each time.
+- **Stop** turns off the camera and microphone. Tap **Start camera** on your phone to resume video.
+- **Paired → Unpair devices** disconnects the browsers and requires a new QR code.
+
+Only pair with a computer you trust. A paired phone can start streaming again when you reopen Skygaze. Skygaze doesn’t record the stream. Anyone with access to the computer can see or capture it.
+
+[Privacy and contact](https://skygaze.co/privacy) · [How the connection works](docs/architecture.md)
 
 ## Run locally
 
-Use Node.js 24 and npm. The first build downloads the speech model and checks its contents. No cloud credentials are needed.
+Use Node.js 24 and npm. You can run Skygaze locally without cloud credentials. The first build downloads the files for reading messages aloud.
 
 ```sh
 git clone https://github.com/skygazehq/skygaze.git
@@ -26,18 +53,12 @@ npx wrangler d1 execute skygaze-counts --local --file=schema.sql
 npm run dev -- --port 8794
 ```
 
-Open [localhost:8794](http://localhost:8794/). To test both devices on one machine, run the [simulated camera test](CONTRIBUTING.md#browser-tests). A real phone needs a reachable HTTPS address.
+Open [localhost:8794](http://localhost:8794/). To try both sides on one computer, run the [simulated camera tests](CONTRIBUTING.md#browser-tests). To connect a real phone, use an HTTPS address it can reach.
 
-## How it works
-
-A Cloudflare Worker pairs the browsers. WebRTC carries video, optional audio and messages directly when possible. A configured TURN relay can forward encrypted traffic when a direct connection fails. Skygaze does not record the stream. Anyone with access to the paired screen can capture what it shows.
-
-[Privacy and contact](https://skygaze.co/privacy) · [Contributing](CONTRIBUTING.md) · [Report a security issue](SECURITY.md)
+[Contribute](CONTRIBUTING.md) · [Report a security issue privately](SECURITY.md)
 
 ## License
 
-Skygaze’s original code is available under the [MIT License](LICENSE). You can use it in commercial projects. Keep the copyright and license notice with copies of the code.
+You can use Skygaze’s original code in personal and commercial projects under the [MIT License](LICENSE). Keep the copyright and license notice with copies of the code.
 
-The Skygaze name, eye logos, icons featuring the eye and branded artwork are reserved. Replace them before publishing your own version.
-
-The browser bundle, font and speech tools have their own licenses. See the [third-party notices](public/third-party.txt) before distributing a build.
+The Skygaze name, eye logos and branded artwork are reserved. Replace them before publishing your own version. See the [third-party notices](public/third-party.txt) for the font, speech tools and other dependencies.
