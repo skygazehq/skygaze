@@ -139,6 +139,27 @@ async function checkDesktopType() {
     }
   }
 }
+async function checkDialogTheme(p) {
+  const original = await p.evaluate(() => matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+  for (const colorScheme of ['light', 'dark']) {
+    await p.emulateMedia({ colorScheme })
+    const { camera, background, dots, panel, backdrop } = await p.locator('dialog[open]').evaluate(dialog => ({
+      camera: document.body.matches('.live,.scanning'),
+      background: getComputedStyle(document.documentElement).backgroundColor,
+      dots: getComputedStyle(document.body, '::before').display,
+      panel: getComputedStyle(dialog).backgroundColor,
+      backdrop: getComputedStyle(dialog, '::backdrop').backgroundColor
+    }))
+    const light = colorScheme === 'light'
+    assert.equal(background, light ? 'rgb(255, 255, 255)' : 'rgb(22, 23, 25)')
+    if (!camera) {
+      assert.notEqual(dots, 'none')
+      assert.equal(panel, light ? 'rgb(255, 255, 255)' : 'rgb(32, 33, 35)')
+    }
+    assert.equal(backdrop, light && !camera ? 'rgba(224, 230, 239, 0.6)' : 'rgba(4, 5, 7, 0.69)')
+  }
+  await p.emulateMedia({ colorScheme: original })
+}
 async function testDesktopHelp() {
   const help = viewer.locator('footer #help')
   const dialog = viewer.getByRole('dialog', {name:'Help'})
@@ -148,6 +169,7 @@ async function testDesktopHelp() {
   const toUsers = dialog.getByRole('button', {name:'User guide', exact:true})
   await help.click()
   await users.waitFor()
+  await checkDialogTheme(viewer)
   assert.equal(await dialog.getByRole('tablist').count(), 0)
   assert(await dialog.locator('#heading').isHidden())
   const banner = dialog.locator('#helpBanner')
@@ -575,6 +597,7 @@ async function shortcut(p) {
   }
   await p.getByRole('button', {name, exact:true}).tap()
   await visible(p,'Add to Home Screen')
+  await checkDialogTheme(p)
   assert(await p.locator('#helpBanner').isHidden())
   await p.locator(safari ? '#appleSteps' : '#androidSteps').waitFor()
   assert(await p.locator(safari ? '#androidSteps' : '#appleSteps').isHidden())

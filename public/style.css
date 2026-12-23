@@ -11,7 +11,18 @@
     --field:#f6f7f9;--placeholder:#535a64;--disabled:#dfe2e7;
   }
   body:not(.live) .brand{filter:drop-shadow(0 1px 1px #6691fc99)}
-  body:not(.live,.landing,.scanHome)::before,body:not(.live)::after{display:none}
+  body.scanning::before,body:not(.live)::after{display:none}
+  body:not(.live,.scanning){
+    --dots:#00000016;
+    --panel:#fff;
+    -webkit-tap-highlight-color:#171b2614;
+    & dialog{box-shadow:0 16px 56px #172a491c,0 2px 8px #172a490a}
+    & dialog::backdrop{background:#e0e6ef99}
+    & #messageForm:not(:focus-within){border-color:var(--line)}
+    & #messageForm:focus-within{box-shadow:0 0 0 3px #171b2614}
+    & #wakeNote{box-shadow:0 4px 16px #172a4914}
+    & #footerStart > #manage i,&.handset #status i{outline:1px solid #171b2633;outline-offset:-1px}
+  }
 }
 /* Controls directly over a camera image always use the dark palette. */
 .live :is(header,#inspection,#phoneMessage,#speechNotice),.live:has(#controls:not([hidden])) footer{
@@ -364,7 +375,6 @@ body:not(.handset,.landing) #detail{font-size:14px}
 @media(prefers-color-scheme:light){
   .landing,.scanHome{
     --caption:#384052;
-    --dots:#00000016;
     & #landingEye{filter:drop-shadow(0 1px 1px #6691fc99) drop-shadow(0 5px 11px #527bf752)}
   }
   .landing{
