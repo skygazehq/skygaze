@@ -4,6 +4,7 @@ const artwork = `
 <link rel="stylesheet" href="/help-banner.css">
 <div hidden role="img" aria-label="A phone films a desk. The arrow from the Skygaze eye carries the live picture from the phone to a laptop. The laptop's cursor types I can see the green paper on your desk, and it appears on the phone. Then the laptop's own cursor spots each object and checks it off in a note." class="scene">
 
+<div data-k="glow" class="glow"><div data-k="halo" class="halo"></div></div>
 <div data-k="pho" class="phone">
 <div class="phone-screen">
 <svg aria-hidden="true" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" class="phone-feed">
@@ -59,7 +60,6 @@ const artwork = `
 </div>
 
 <div data-k="eye" class="eye">
-<div data-k="halo" class="halo"></div>
 <svg aria-hidden="true" viewBox="0 0 512 386" class="eyelid">
 <defs><clipPath id="skLid"><path data-k="lidc" d="M0 193C54 67 152 0 256 0S458 67 512 193C458 319 360 386 256 386S54 319 0 193Z"></path></clipPath><linearGradient id="skIris" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86d8fd"></stop><stop offset="1" stop-color="#5e8df6"></stop></linearGradient><radialGradient id="skRim"><stop offset=".8" stop-color="#ffffff" stop-opacity="0"></stop><stop offset="1" stop-color="#ffffff" stop-opacity=".26"></stop></radialGradient></defs>
 <path data-k="lid" d="M0 193C54 67 152 0 256 0S458 67 512 193C458 319 360 386 256 386S54 319 0 193Z" fill="#ffffff" class="edge" stroke-width="3"></path>
@@ -134,8 +134,8 @@ function makeRenderer(el) {
 
     // devices drift in, float, then leave
     const pIn = back(seg(0.95, 2.05)), lIn = back(seg(1.2, 2.35)), gone = io(seg(10.1, 11.1)), near = io(seg(4.3, 5.6)) - io(seg(9.3, 10.3));
-    set(k.pho, `translate3d(${mix(-560, 0, pIn) - 620 * gone + 4 * osc(2, 0.2)}px, ${mix(120, 0, pIn) + 7 * osc(3, 0)}px, ${-130 * near}px) rotateY(${mix(50, 15, pIn) + 2 * osc(2, 0)}deg) rotateX(${4 + 2 * osc(3, 0.3)}deg) rotateZ(${mix(-16, -4, pIn) + osc(2, 0.4)}deg)`, clamp(pIn * 3));
-    set(k.lap, `translate3d(${mix(640, 0, lIn) + 700 * gone - 46 * near}px, ${mix(140, 0, lIn) + 6 * osc(2, 0.55) - 4 * near}px, ${120 * near}px) rotateY(${mix(-46, -11, lIn) + 1.5 * osc(2, 0.3)}deg) rotateX(3deg) rotateZ(${mix(9, 1, lIn)}deg)`, clamp(lIn * 3));
+    set(k.pho, `translate3d(${mix(-560, 0, pIn) - 620 * gone + 4 * osc(2, 0.2)}px, ${mix(60, 0, pIn) + 7 * osc(3, 0)}px, ${-70 * near}px) rotateY(${mix(50, 15, pIn) + 2 * osc(2, 0)}deg) rotateX(${4 + 2 * osc(3, 0.3)}deg) rotateZ(${mix(-16, -4, pIn) + osc(2, 0.4)}deg)`, clamp(pIn * 3));
+    set(k.lap, `translate3d(${mix(640, 0, lIn) + 700 * gone - 4 * near}px, ${mix(70, 0, lIn) + 6 * osc(2, 0.55) - 4 * near}px, ${90 * near}px) rotateY(${mix(-46, -11, lIn) + 1.5 * osc(2, 0.3)}deg) rotateX(3deg) rotateZ(${mix(9, 1, lIn)}deg)`, clamp(lIn * 3));
 
     // one camera drives both pictures
     const zoom = io(seg(4.1, 5.2)) - io(seg(9.4, 10.2));
@@ -145,12 +145,12 @@ function makeRenderer(el) {
 
     // the picture lifts off the phone and lands on the laptop
     const fly = io(sg(3.5, 4.9)), arc = Math.sin(Math.PI * fly);
-    set(k.win, `translate3d(${mix(-566, 0, fly)}px, ${mix(12, 0, fly) - 70 * arc}px, ${90 * arc}px) rotateY(${mix(24, 0, fly)}deg) rotateZ(${mix(-5, 0, fly) + 5 * arc}deg) scale(${mix(1.16, 1, fly)})`, sg(3.28, 3.5));
+    set(k.win, `translate3d(${mix(-566, 0, fly)}px, ${mix(12, 0, fly) - 8 * arc}px, ${60 * arc}px) rotateY(${mix(24, 0, fly)}deg) rotateZ(${mix(-5, 0, fly) + 5 * arc}deg) scale(${mix(1.16, 1, fly)})`, sg(3.28, 3.5));
 
-    // eye: big in the middle, then small on top
+    // The eye moves between the devices. Its glow stays behind them.
     const up = io(seg(0.85, 1.9)) - io(seg(10.3, 11.4));
-    const es = mix(0.8, 0.31, up), ey = mix(0, -245, up) + 4 * osc(2, 0.1) * up;
-    set(k.eye, `translate(0px, ${ey}px) scale(${es})`);
+    const es = mix(0.62, 0.43, up), ex = mix(0, -47, up), ey = 4 * osc(2, 0.1) * up;
+    k.eye.style.transform = k.glow.style.transform = `translate(${ex}px, ${ey}px) scale(${es})`;
     const blink = (a) => { const u = seg(a, a + 0.34); return Math.sin(Math.PI * u); };
     const o = 1 - 0.96 * Math.max(blink(0.4), blink(1.95), blink(9.0));
     const y = (v) => (193 + (v - 193) * o).toFixed(1);
@@ -160,11 +160,11 @@ function makeRenderer(el) {
     // gaze: follows the picture, then the work
     const look = io(seg(1.7, 2.2)), side = io(sg(3.5, 4.9)), rest = io(seg(9.5, 10.1));
     const glance = io(sg(7.8, 8.3)) - io(sg(9.0, 9.6));
-    const gx = mix(mix(mix(0, -30, look), 30, side), -30, glance) * (1 - rest), gy = 8 * look * (1 - rest);
+    const gx = mix(mix(mix(0, -30, look), 30, side), -30, glance) * (1 - rest);
     // the eye lights up while something passes between the two
     const pass = Math.sin(Math.PI * sg(3.3, 5.2)) + Math.sin(Math.PI * sg(7.6, 9.1));
     k.halo.style.opacity = `calc(var(--glow) * ${1 + 0.7 * pass})`; k.halo.style.transform = `scale(${1 + 0.16 * pass})`;
-    k.iris.setAttribute('transform', `translate(${gx} ${gy})`);
+    k.iris.setAttribute('transform', `translate(${gx} 0)`);
 
     // once the picture has landed, the computer types under it
     if (!cw) {
@@ -180,14 +180,14 @@ function makeRenderer(el) {
 
     const box = el.getBoundingClientRect(), f = box.width / 1280 || 1;
     const at = (n) => { const r = n.getBoundingClientRect(); return [(r.left + r.width / 2 - box.left) / f, (r.top + r.height / 2 - box.top) / f]; };
-    const home = [640 + (gx + 9.2) * es, 360 + ey + (gy + 9.5) * es], hw = 190 * es, tip = 0.4 * 50;
+    const home = [640 + ex + (gx + 9.2) * es, 220 + ey + 9.5 * es], hw = 190 * es, tip = 0.4 * 50;
     const hot = (n) => { const p = at(n); return [p[0] + tip, p[1] + tip]; };
     const a1 = hot(k.a1), a2 = hot(k.a2), a3 = hot(k.a3), park = [a3[0] - 40, a3[1] + 88];
     const go = (from, to, u, bend) => { const s = Math.sin(Math.PI * u) * bend; return [mix(from[0], to[0], u) + s, mix(from[1], to[1], u) - Math.abs(s) * 0.4]; };
     const tap = (x, a) => 1 - 0.16 * Math.sin(Math.PI * clamp((x - a) / 0.24));
     // the eye's arrow fetches the picture from the phone, sets it down on the laptop, and goes home
     const lv = io(sg(2.3, 3.15)), rt = io(sg(5.15, 6.0)), away = now > 2.3 && now < 6.0;
-    const grip = hot(k.gw), e = !away ? home : now < 5.15 ? go(home, grip, lv, -40) : go(grip, home, rt, 46);
+    const grip = hot(k.gw), e = !away ? home : now < 5.15 ? go(home, grip, lv, -14) : go(grip, home, rt, 24);
     const ew = mix(hw, 56, lv * (1 - rt)) * tap(now, 3.18) * tap(now, 4.88);
     k.cur.style.transform = `translate(${e[0] - 50}px, ${e[1] - 50}px) scale(${ew / 100}, ${ew / 100 * (away ? 1 : clamp(o * 1.25 - 0.05))})`;
     k.curp.setAttribute('stroke-opacity', clamp(lv * 3) * (1 - clamp(rt * 3 - 2)));

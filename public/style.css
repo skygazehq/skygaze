@@ -215,7 +215,12 @@ dialog ol{padding:0;list-style:none;counter-reset:steps;margin:25px 0}
 dialog li{counter-increment:steps;display:block;position:relative;padding-left:40px}
 dialog li::before{content:counter(steps);position:absolute;left:0;background:var(--hover);color:var(--accent);font-size:13px;font-weight:750;width:26px;line-height:26px;text-align:center;border-radius:50%}
 #info[open]:has(#guideSwitch:not([hidden])){display:flex;flex-direction:column;width:644px;max-width:92vw;max-height:94dvh;padding-block:20px 16px;cursor:auto}
-#helpBanner{position:relative;overflow:hidden;flex:none;aspect-ratio:16/9;width:min(100%,58dvh,512px);margin-inline:auto}
+#helpBanner{position:relative;overflow:hidden;flex:none;aspect-ratio:1280/440;width:min(100%,58dvh,512px);margin-inline:auto}
+/* Keep the laptop clear of the close button in narrow dialogs. */
+#guideSwitch[hidden] ~ #helpBanner{margin-top:34px}
+@media(max-width:699px){
+ #guideSwitch:not([hidden]) ~ #helpBanner{margin-top:40px}
+}
 #guideSwitch{position:absolute;z-index:1;top:20px;left:clamp(20px,5vw,32px);height:40px;padding:0;border:0;border-radius:4px;background:none;font-size:13px;font-weight:600;color:var(--muted)}
 #guideSwitch:hover,#guideSwitch:focus-visible{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
 #guideSwitch:not([hidden]) ~ .helpPanel{margin:16px -14px 0 0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent;padding:0 14px 6px 0}

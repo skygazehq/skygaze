@@ -150,6 +150,7 @@ async function testDesktopHelp() {
   const banner = dialog.locator('#helpBanner')
   await banner.getByRole('img').waitFor()
   const box = await banner.boundingBox()
+  assert(Math.abs(box.height - box.width * 440 / 1280) < 1, 'Wide Help banner fits the artwork')
   const link = await toAgents.boundingBox()
   const close = await dialog.locator('#close').boundingBox()
   assert(link.x + link.width < close.x && Math.abs(link.y - close.y) < 1)
