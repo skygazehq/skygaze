@@ -357,6 +357,7 @@ body:not(.handset,.landing) #detail{font-size:14px}
   & #statusLogo img{display:block}
   & #visual{margin-bottom:var(--eye-gap)}
   & main{grid-row:2}
+  & footer{grid-row:3}
 }
 @media(min-height:401px){
   .viewerNotice main{

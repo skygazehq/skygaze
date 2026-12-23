@@ -827,8 +827,18 @@ try {
   viewer = await page(browser,{viewport:{width:1366,height:820}},'screen')
   await viewer.goto(url)
   await brand(viewer)
-  const invitation = await scan(viewer)
+  await scan(viewer)
   const landingBounds = await viewer.locator('#landingEye').boundingBox()
+  // Before pairing, the inactive tab uses the regular footer instead of the fixed message bar.
+  const second = await page(browser,{storageState:await viewer.context().storageState()},'second-screen')
+  await second.goto(url)
+  await visible(viewer,'Open in another tab')
+  await checkViewerLogo(landingBounds)
+  assert((await viewer.locator('footer').boundingBox()).y > (await viewer.locator('#action').boundingBox()).y)
+  await viewer.getByRole('button',{name:'Use this tab'}).click()
+  await visible(second,'Open in another tab')
+  await second.close()
+  const invitation = await scan(viewer)
   for (const colorScheme of ['dark', 'light']) {
     await viewer.emulateMedia({ colorScheme })
     const dark = colorScheme === 'dark'
