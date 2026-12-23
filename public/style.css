@@ -229,10 +229,16 @@ dialog ol{padding:0;list-style:none;counter-reset:steps;margin:25px 0}
 dialog li{counter-increment:steps;display:block;position:relative;padding-left:40px}
 dialog li::before{content:counter(steps);position:absolute;left:0;background:var(--hover);color:var(--accent);font-size:13px;font-weight:750;width:26px;line-height:26px;text-align:center;border-radius:50%}
 #info[open]:has(#guideSwitch:not([hidden])){display:flex;flex-direction:column;width:644px;max-width:92vw;max-height:94dvh;padding-block:60px 16px;cursor:auto}
-#helpBanner{display:block;flex:none;margin:16px calc(-1 * var(--gutter)) 0;width:calc(100% + 2 * var(--gutter));height:auto;padding:0;border:0;border-radius:0;background:none;transform:none}
+#info[open]:has(#helpBanner:not([hidden])){
+  padding-top:0;
+  & :is(#guideSwitch,#close){top:14px;color:white;background:#101114a6;border:1px solid #ffffff36;border-radius:99px;outline-color:white}
+  & #guideSwitch{left:14px;padding-inline:14px}
+  & #close{right:14px}
+  & :is(#guideSwitch,#close):hover{background:#101114dc}
+}
+#helpBanner{display:block;flex:none;margin:0 calc(-1 * var(--gutter));width:calc(100% + 2 * var(--gutter));height:auto;padding:0;border:0;border-radius:0;background:none;transform:none}
 #helpBanner:focus-visible{outline:2px solid white;outline-offset:-4px}
 #helpBanner video{display:block;width:100%;aspect-ratio:16/9;background:#131921}
-#guideSwitch[hidden] ~ #helpBanner{margin-top:48px}
 @media(max-height:660px){
  /* Scroll the entire guide when the full-width banner leaves little room for text. */
  #info[open]:has(#guideSwitch:not([hidden])){display:block}

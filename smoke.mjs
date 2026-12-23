@@ -180,6 +180,19 @@ async function checkDialogTheme(p) {
   }
   await p.emulateMedia({ colorScheme: original })
 }
+async function checkHelpOverlay(dialog) {
+  const panel = await dialog.boundingBox()
+  const video = await dialog.locator('#helpBanner video').boundingBox()
+  assert(Math.abs(video.y - panel.y) <= 1 && Math.abs(video.width - panel.width) <= 2,
+    'Help video fills the top of the dialog up to its border')
+  assert(Math.abs(video.height - video.width * 9 / 16) < 1, 'Help video fits without cropping')
+  for (const button of await dialog.locator('#close:visible, #guideSwitch:visible').all()) {
+    const box = await button.boundingBox()
+    assert(box.y >= video.y && box.y + box.height <= video.y + video.height,
+      'Help controls sit over the video')
+  }
+  return video
+}
 async function testDesktopHelp() {
   const help = viewer.locator('footer #help')
   const dialog = viewer.getByRole('dialog', {name:'Help'})
@@ -201,8 +214,7 @@ async function testDesktopHelp() {
   assert(await demo.evaluate(el => el.paused))
   await dialog.getByRole('button', {name:'Play walkthrough'}).press('Space')
   await dialog.getByRole('button', {name:'Pause walkthrough'}).waitFor()
-  const box = await banner.boundingBox()
-  assert(Math.abs(box.height - box.width * 9 / 16) < 1, 'Help video fits without cropping')
+  const box = await checkHelpOverlay(dialog)
   const link = await toAgents.boundingBox()
   const close = await dialog.locator('#close').boundingBox()
   assert(link.x + link.width < close.x && Math.abs(link.y - close.y) < 1)
@@ -675,6 +687,7 @@ async function shortcut(p) {
   await p.locator('#guide').waitFor()
   assert(await p.locator('#heading').isHidden())
   await p.locator('#helpBanner video').waitFor()
+  await checkHelpOverlay(p.locator('#info'))
   assert(await p.locator('#guideSwitch').isHidden())
   assert(await p.locator('#shortcut').isHidden())
   await p.locator('#close').tap()
