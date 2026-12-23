@@ -633,6 +633,11 @@ document.onfullscreenchange = () => {
   reveal()
 }
 const helpBanner = $('helpBanner')
+helpBanner.onclick = () => {
+  const demo = helpBanner.firstElementChild
+  if (demo.paused) demo.play().catch(() => {})
+  else demo.pause()
+}
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
 reducedMotion.addEventListener('change', () => {
   if (reducedMotion.matches) helpBanner.firstElementChild?.pause()
@@ -647,6 +652,8 @@ function selectGuide(agent) {
   // Keep both the poster and the video out of the initial page load.
   const demo = document.importNode($('helpDemo').content.firstElementChild, true)
   demo.autoplay = !reducedMotion.matches && !navigator.connection?.saveData
+  demo.onplay = () => helpBanner.setAttribute('aria-label', 'Pause walkthrough')
+  demo.onpause = () => helpBanner.setAttribute('aria-label', 'Play walkthrough')
   demo.onerror = hideBanner
   helpBanner.hidden = false
   helpBanner.append(demo)
@@ -656,7 +663,8 @@ function hideBanner() {
   helpBanner.hidden = true
   const demo = helpBanner.firstElementChild
   if (!demo) return
-  demo.onerror = null
+  demo.onerror = demo.onplay = demo.onpause = null
+  helpBanner.setAttribute('aria-label', 'Play walkthrough')
   demo.pause()
   demo.removeAttribute('src')
   demo.load() // Cancel any remaining download and release the decoder.
