@@ -115,6 +115,7 @@ async function live(label) {
   await checkDesktopFooter(viewer, true)
   assert(await viewer.locator('header .brand').isHidden())
   assert(await viewer.locator('#label').isHidden())
+  await checkVideoBar()
   assert(await viewer.locator('#keepAwake').isHidden())
   assert(await phone.locator('#keepAwake').isHidden())
   await checkPhoneLayout(phone, 'Live')
@@ -206,6 +207,20 @@ async function testDesktopHelp() {
   await dialog.waitFor({state:'hidden'})
   await viewer.locator('#helpBanner[hidden]').waitFor({state:'attached'})
   assert(await help.evaluate(el => el === document.activeElement))
+}
+async function checkVideoBar() {
+  const bar = await viewer.locator('footer').evaluate(footer => {
+    const style = selector => getComputedStyle(footer.querySelector(selector))
+    return {
+      divider: getComputedStyle(footer).borderTopColor,
+      outline: style('#messageForm').borderColor,
+      paired: style('#manage').fontSize,
+      sizes: ['#messageInput','#messageReceipt','#sendMessage','#freeze','#sound','#frozenLabel']
+        .map(selector => style(selector).fontSize)
+    }
+  })
+  assert.equal(bar.outline, bar.divider)
+  for (const size of bar.sizes) assert.equal(size, bar.paired)
 }
 async function testFrames() {
   assert(await phone.locator('#freeze').isHidden())
@@ -354,8 +369,8 @@ async function testMessages() {
   for (const colorScheme of ['dark', 'light']) {
     await viewer.emulateMedia({ colorScheme })
     assert(await field.evaluate(e => e === document.activeElement))
-    assert.equal(await field.evaluate(e => getComputedStyle(e.form).borderColor),
-      colorScheme === 'dark' ? 'rgb(255, 255, 255)' : 'rgb(20, 21, 23)')
+    await checkVideoBar()
+    assert.notEqual(await field.evaluate(e => getComputedStyle(e.form).boxShadow), 'none')
     assert.equal(await field.inputValue(), first)
   }
   const firstSent = await phone.evaluate(() => Date.now())
