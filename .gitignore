@@ -12,6 +12,10 @@ output/
 .env.*
 .dev.vars
 .dev.vars.*
+.npmrc
+wrangler.local.jsonc
+playwright-report/
+test-results/
 .DS_Store
 *.log
 *.pem

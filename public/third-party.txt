@@ -1,0 +1,72 @@
+Skygaze third-party notices
+
+The following components have their own terms. The JavaScript bundle includes
+qrcode, dijkstrajs and jsQR. The build installs the font and speech assets
+separately. See package-lock.json for exact dependency versions.
+
+QR generation and path finding
+-------------------------------
+qrcode 1.5.4, https://github.com/soldair/node-qrcode
+Copyright (c) 2012 Ryan Day
+Copyright (c) 2011 Ryan Day
+Copyright (c) 2009 Kazuhiko Arase
+
+dijkstrajs 1.0.3, https://github.com/tcort/dijkstrajs
+Dijkstra path-finding functions adapted from the Dijkstar Python project.
+Copyright (C) 2008 Wyatt Baldwin. All rights reserved.
+
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+QR scanning and type
+--------------------
+jsQR, https://github.com/cozmo/jsQR
+Apache License 2.0. See jsqr-license.txt.
+
+Manrope, https://github.com/googlefonts/manrope
+Copyright 2019 The Manrope Project Authors.
+SIL Open Font License 1.1. See font-license.txt.
+
+Speech
+------
+pico2wave.js, https://github.com/birros/pico2wave.js
+SVOX Pico, copyright 2008–2009 SVOX AG and 2009 The Android Open Source Project.
+Apache License 2.0 for the code. See pico2wave-license.txt.
+Review the upstream language data notes separately before redistribution.
+https://sources.debian.org/src/svox/1.0%2Bgit20130326-14.1/debian/copyright/
+
+Piper en_US-amy-low, https://huggingface.co/rhasspy/piper-voices
+See amy-v1/amy-model-card.txt. The model card points to the dataset at
+https://github.com/MycroftAI/mimic3-voices for its terms.
+
+ONNX Runtime Web, https://github.com/microsoft/onnxruntime
+MIT License. See amy-v1/onnx-license.txt.
+
+phonemizer.js, https://github.com/xenova/phonemizer.js
+Apache License 2.0 for the wrapper. See amy-v1/apache-2.0.txt.
+Its eSpeak NG engine has separate licensing and source information at
+https://github.com/espeak-ng/espeak-ng
+
+Icons
+-----
+https://lucide.dev/icons/scan-face
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.

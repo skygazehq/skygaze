@@ -2,6 +2,15 @@
   "name": "pocketview-cam",
   "type": "module",
   "private": true,
+  "description": "Stream your phone camera to a browser with QR pairing and WebRTC.",
+  "homepage": "https://skygaze.co",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/skygazehq/skygaze.git"
+  },
+  "bugs": {
+    "url": "https://github.com/skygazehq/skygaze/issues"
+  },
   "scripts": {
     "build": "esbuild src/app.js --bundle --minify --outfile=public/app.js && cp node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2 public/manrope.woff2 && cp node_modules/pico2wave.js/dist/pico2wave.js public/pico2wave.js && cp node_modules/pico2wave.js/LICENSE.txt public/pico2wave-license.txt && node scripts/voice-assets.mjs",
     "dev": "npm run build && wrangler dev",
