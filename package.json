@@ -2,6 +2,7 @@
   "name": "pocketview-cam",
   "type": "module",
   "private": true,
+  "license": "MIT",
   "description": "Stream your phone camera to a browser with QR pairing and WebRTC.",
   "homepage": "https://skygaze.co",
   "repository": {

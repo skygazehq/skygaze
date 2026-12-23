@@ -34,6 +34,10 @@ A Cloudflare Worker pairs the browsers. WebRTC carries video, optional audio and
 
 [Privacy and contact](https://skygaze.co/privacy) · [Contributing](CONTRIBUTING.md) · [Report a security issue](SECURITY.md)
 
-## Third-party components
+## License
+
+Skygaze’s original code is available under the [MIT License](LICENSE). You can use it in commercial projects. Keep the copyright and license notice with copies of the code.
+
+The Skygaze name, eye logos, icons featuring the eye and branded artwork are reserved. Replace them before publishing your own version.
 
 The browser bundle, font and speech tools have their own licenses. See the [third-party notices](public/third-party.txt) before distributing a build.

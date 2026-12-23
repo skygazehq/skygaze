@@ -26,4 +26,4 @@ The tests pair separate browsers, check video and audio, send messages, freeze a
 
 ## Pull requests
 
-Keep the change focused. Describe the problem, what changed and which checks passed. For UI changes, check both light and dark mode on a phone and a computer. Use simulated footage for any screenshots.
+Code contributions use the [MIT License](LICENSE). Keep the change focused. Describe the problem, what changed and which checks passed. For UI changes, check both light and dark mode on a phone and a computer. Use simulated footage for any screenshots.
